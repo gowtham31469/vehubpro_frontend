@@ -19,6 +19,14 @@ function getRefreshToken() {
 function setTokens({ access, refresh }) {
   if (access) safeSetItem('access_token', access)
   if (refresh) safeSetItem('refresh_token', refresh)
+  // Some mobile browsers let setItem() run without throwing but the value
+  // never actually persists (strict "block site data" settings). If so, this
+  // tab's next request has no token and silently bounces back to login —
+  // surfacing it here at least gets it into the console instead of looking
+  // like an unexplained logout.
+  if (access && safeGetItem('access_token') !== access) {
+    console.warn('Session token did not persist in this browser — site storage may be blocked.')
+  }
 }
 
 export function clearSession() {

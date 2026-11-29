@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { saveBranding } from '../utils/branding'
 import { isAuthenticated, setCurrentUser } from '../utils/apiClient'
-import { safeSetItem } from '../utils/safeStorage'
+import { safeGetItem, safeSetItem } from '../utils/safeStorage'
 import { useTenantBranding } from '../context/TenantBrandingContext.jsx'
 import loginSideImage from '../assets/images/logan-meis-7qLT-Msda1k-unsplash.jpg'
 
@@ -110,6 +110,23 @@ export default function AdminLogin() {
 
       safeSetItem('access_token', accessToken)
       if (refreshToken) safeSetItem('refresh_token', refreshToken)
+
+      // Some mobile browsers (strict "block site data" settings, certain
+      // privacy-focused Chrome builds) let setItem() run without throwing
+      // but the value never actually persists. Read it straight back to
+      // confirm the session will survive the upcoming navigation — if it
+      // won't, every subsequent request has no Authorization header, 401s,
+      // and silently bounces the user back to this exact login page with no
+      // explanation ("login isn't happening, it keeps asking for my password").
+      if (safeGetItem('access_token') !== accessToken) {
+        setErrorMessage(
+          'This browser is blocking site data, so we can\'t keep you signed in. '
+          + 'Please allow cookies/site data for this site in your browser settings '
+          + '(or try a different browser) and try again.'
+        )
+        return
+      }
+
       if (data?.user) setCurrentUser(data.user)
 
       try {
