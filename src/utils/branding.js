@@ -7,6 +7,7 @@ const BRANDING_STORAGE_KEY = 'tenant_branding'
 export const DEFAULT_BRANDING = {
   primary_color: '#1e378a',
   logo_url: '',
+  hero_banner_url: '',
   business_name: '',
 }
 

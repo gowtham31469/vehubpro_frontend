@@ -132,8 +132,8 @@ export default function PublicCombinedHome() {
             style={{ boxShadow: HERO_IMG_SHADOW }}
           >
             <img
-              src={heroFallbackImage}
-              alt="Featured vehicle"
+              src={branding?.hero_banner_url || heroFallbackImage}
+              alt={tenantName ? `${tenantName} showroom` : 'Featured vehicle'}
               className="h-full w-full object-cover"
             />
           </div>
