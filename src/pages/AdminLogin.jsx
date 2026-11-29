@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { saveBranding } from '../utils/branding'
-import { isAuthenticated, setCurrentUser } from '../utils/apiClient'
-import { safeGetItem, safeSetItem } from '../utils/safeStorage'
+import { isAuthenticated, isStorageDegraded, setCurrentUser, setTokens } from '../utils/apiClient'
 import { useTenantBranding } from '../context/TenantBrandingContext.jsx'
 import loginSideImage from '../assets/images/logan-meis-7qLT-Msda1k-unsplash.jpg'
 
@@ -58,6 +57,10 @@ export default function AdminLogin() {
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
+  // Set only when login succeeded but this browser is blocking site storage.
+  // We hold on this screen (instead of auto-navigating) so the user actually
+  // sees the warning before it scrolls off with the page change.
+  const [warningMessage, setWarningMessage] = useState('')
 
   // Already signed in (e.g. navigated back to /admin manually) — skip the login form.
   useEffect(() => {
@@ -108,31 +111,31 @@ export default function AdminLogin() {
         return
       }
 
-      safeSetItem('access_token', accessToken)
-      if (refreshToken) safeSetItem('refresh_token', refreshToken)
-
-      // Some mobile browsers (strict "block site data" settings, certain
-      // privacy-focused Chrome builds) let setItem() run without throwing
-      // but the value never actually persists. Read it straight back to
-      // confirm the session will survive the upcoming navigation — if it
-      // won't, every subsequent request has no Authorization header, 401s,
-      // and silently bounces the user back to this exact login page with no
-      // explanation ("login isn't happening, it keeps asking for my password").
-      if (safeGetItem('access_token') !== accessToken) {
-        setErrorMessage(
-          'This browser is blocking site data, so we can\'t keep you signed in. '
-          + 'Please allow cookies/site data for this site in your browser settings '
-          + '(or try a different browser) and try again.'
-        )
-        return
-      }
-
+      setTokens({ access: accessToken, refresh: refreshToken })
       if (data?.user) setCurrentUser(data.user)
 
       try {
         await refreshBranding()
       } catch {
         saveBranding(null)
+      }
+
+      // Some mobile browsers (strict "block site data" settings, certain
+      // privacy-focused Chrome builds) let setItem() run without throwing
+      // but the value never actually persists. setTokens() detects that and
+      // falls back to an in-memory token so the app still works for this
+      // tab — but that fallback doesn't survive a refresh. Hold here with a
+      // warning (instead of auto-navigating) so the user actually reads it
+      // before it's gone, rather than silently getting bounced back to this
+      // exact screen later with no explanation.
+      if (isStorageDegraded) {
+        setWarningMessage(
+          'This browser is blocking site data, so your sign-in won\'t be remembered. '
+          + 'You can continue now, but refreshing the page or closing the tab will log '
+          + 'you out — allow cookies/site data for this site in your browser settings '
+          + 'to fix this permanently.'
+        )
+        return
       }
 
       navigate('/admin/dashboard')
@@ -231,13 +234,20 @@ export default function AdminLogin() {
                 </div>
               ) : null}
 
+              {warningMessage ? (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  {warningMessage}
+                </div>
+              ) : null}
+
               <button
-                type="submit"
+                type={warningMessage ? 'button' : 'submit'}
                 disabled={isLoading}
+                onClick={warningMessage ? () => navigate('/admin/dashboard') : undefined}
                 className="flex w-full justify-center rounded-lg px-3 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 style={{ backgroundColor: theme.accent }}
               >
-                {isLoading ? 'Signing in...' : 'Sign in to Dashboard'}
+                {warningMessage ? 'Continue to Dashboard' : isLoading ? 'Signing in...' : 'Sign in to Dashboard'}
               </button>
             </form>
           </div>

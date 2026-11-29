@@ -458,10 +458,10 @@ export default function PublicInventoryListing() {
         <div className="mx-auto flex max-w-[1240px] items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2.5">
             {brandingLogoUrl ? (
-              <img src={brandingLogoUrl} alt={tenantName} className="h-9 w-9 rounded-lg object-contain" />
+              <img src={brandingLogoUrl} alt={tenantName} className="h-12 w-12 rounded-lg object-contain" />
             ) : (
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg" style={{ backgroundColor: ACCENT_SOFT }}>
-                <Car size={18} style={{ color: ACCENT }} />
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg" style={{ backgroundColor: ACCENT_SOFT }}>
+                <Car size={22} style={{ color: ACCENT }} />
               </div>
             )}
             <span className="text-lg font-extrabold uppercase tracking-tight text-slate-900">{tenantName || 'Showroom'}</span>
@@ -711,7 +711,7 @@ export default function PublicInventoryListing() {
                     <div key={v.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/70 transition-shadow hover:shadow-md">
                       <div className="relative h-40 bg-slate-100">
                         {v.cover_thumbnail_url || v.photo_urls?.[0] ? (
-                          <img src={v.cover_thumbnail_url || v.photo_urls[0]} alt={`${v.brand_name} ${v.vehicle_model_name}`} className="h-full w-full object-cover" />
+                          <img src={v.cover_thumbnail_url || v.photo_urls[0]} alt={`${v.brand_name} ${v.vehicle_model_name}`} className="h-full w-full object-contain" />
                         ) : (
                           <div className="flex h-full items-center justify-center">
                             <Car size={36} className="text-slate-300" />

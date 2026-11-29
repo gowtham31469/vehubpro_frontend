@@ -66,10 +66,10 @@ export default function PublicContact() {
         <div className="mx-auto flex max-w-[1240px] items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2.5">
             {brandingLogoUrl ? (
-              <img src={brandingLogoUrl} alt={tenantName} className="h-9 w-9 rounded-lg object-contain" />
+              <img src={brandingLogoUrl} alt={tenantName} className="h-12 w-12 rounded-lg object-contain" />
             ) : (
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg" style={{ backgroundColor: ACCENT_SOFT }}>
-                <Car size={18} style={{ color: ACCENT }} />
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg" style={{ backgroundColor: ACCENT_SOFT }}>
+                <Car size={22} style={{ color: ACCENT }} />
               </div>
             )}
             <span className="text-lg font-extrabold uppercase tracking-tight text-slate-900">{tenantName || 'Showroom'}</span>

@@ -4,8 +4,25 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, ''
 
 let refreshPromise = null
 
+// In-memory fallback for devices/browsers where localStorage writes are
+// silently rejected (some mobile Chrome builds with strict "block site data"
+// settings — confirmed in production on at least one Android device).
+// localStorage is always tried first and is what makes a session survive a
+// page refresh; this is just a last-resort so the app still works for the
+// current tab's lifetime when storage is fully blocked, rather than bouncing
+// the user back to the login screen on every request. It does NOT survive a
+// refresh/new tab — see STORAGE_DEGRADED below for surfacing that to the UI.
+let memoryAccessToken = null
+let memoryRefreshToken = null
+let memoryCurrentUser = null
+
+// Set true the first time we detect a token write didn't actually persist.
+// AdminShell.jsx / AdminLogin.jsx read this to warn the user that refreshing
+// the page on this device/browser will log them out.
+export let isStorageDegraded = false
+
 function getAccessToken() {
-  return safeGetItem('access_token')
+  return safeGetItem('access_token') || memoryAccessToken
 }
 
 export function isAuthenticated() {
@@ -13,19 +30,18 @@ export function isAuthenticated() {
 }
 
 function getRefreshToken() {
-  return safeGetItem('refresh_token')
+  return safeGetItem('refresh_token') || memoryRefreshToken
 }
 
-function setTokens({ access, refresh }) {
-  if (access) safeSetItem('access_token', access)
-  if (refresh) safeSetItem('refresh_token', refresh)
-  // Some mobile browsers let setItem() run without throwing but the value
-  // never actually persists (strict "block site data" settings). If so, this
-  // tab's next request has no token and silently bounces back to login —
-  // surfacing it here at least gets it into the console instead of looking
-  // like an unexplained logout.
-  if (access && safeGetItem('access_token') !== access) {
-    console.warn('Session token did not persist in this browser — site storage may be blocked.')
+export function setTokens({ access, refresh }) {
+  if (access) {
+    safeSetItem('access_token', access)
+    memoryAccessToken = access
+    if (safeGetItem('access_token') !== access) isStorageDegraded = true
+  }
+  if (refresh) {
+    safeSetItem('refresh_token', refresh)
+    memoryRefreshToken = refresh
   }
 }
 
@@ -33,6 +49,10 @@ export function clearSession() {
   safeRemoveItem('access_token')
   safeRemoveItem('refresh_token')
   safeRemoveItem('current_user')
+  memoryAccessToken = null
+  memoryRefreshToken = null
+  memoryCurrentUser = null
+  isStorageDegraded = false
   // Must match AdminShell.jsx's NAV_CACHE_KEY — otherwise the next login in
   // this tab reuses the previous session's sidebar instead of refetching it.
   safeSessionRemoveItem('vehubpro_nav_modules')
@@ -40,15 +60,16 @@ export function clearSession() {
 
 export function getCurrentUser() {
   const raw = safeGetItem('current_user')
-  if (!raw) return null
+  if (!raw) return memoryCurrentUser
   try {
     return JSON.parse(raw)
   } catch {
-    return null
+    return memoryCurrentUser
   }
 }
 
 export function setCurrentUser(user) {
+  memoryCurrentUser = user || null
   if (user) {
     safeSetItem('current_user', JSON.stringify(user))
   } else {

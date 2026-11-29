@@ -47,7 +47,7 @@ export default function FeaturedVehiclesSection({ vehicles, tenantName }) {
               <div key={v.id} className="w-72 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/70 transition-shadow hover:shadow-md">
                 <div className="relative h-40 bg-slate-100">
                   {v.cover_thumbnail_url || v.photo_urls?.[0] ? (
-                    <img src={v.cover_thumbnail_url || v.photo_urls[0]} alt={`${v.brand_name} ${v.vehicle_model_name}`} className="h-full w-full object-cover" />
+                    <img src={v.cover_thumbnail_url || v.photo_urls[0]} alt={`${v.brand_name} ${v.vehicle_model_name}`} className="h-full w-full object-contain" />
                   ) : (
                     <div className="flex h-full items-center justify-center">
                       <Car size={36} className="text-slate-300" />

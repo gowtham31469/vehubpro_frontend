@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- hook + provider pattern */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { isAuthenticated } from '../utils/apiClient'
 import { DEFAULT_BRANDING, fetchBrandingByToken, fetchPublicTenantBranding, getStoredBranding, getSubdomain } from '../utils/branding'
 import { safeGetItem, safeSetItem } from '../utils/safeStorage'
 import { hexToRgba } from '../utils/themeColors'
@@ -70,8 +71,10 @@ export function TenantBrandingProvider({ children }) {
   }, [subdomain])
 
   const refresh = useCallback(async (signal) => {
-    const token = safeGetItem('access_token')
-    if (!token) return
+    // Goes through apiClient's isAuthenticated() (not a raw storage read) so
+    // this still works when the access token only exists in the in-memory
+    // fallback (storage blocked on this device/browser) rather than localStorage.
+    if (!isAuthenticated()) return
     const data = await fetchBrandingByToken(signal)
     setBranding(data)
     return data
