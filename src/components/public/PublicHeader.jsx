@@ -133,7 +133,7 @@ export default function PublicHeader({ brandingLogoUrl, tenantName, showInventor
           <AccountNav className={navCls(active.login)} variant="dark" active={active.account} />
           <Link
             to="/portfolio/contact"
-            className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[28px] px-5 py-2.5 font-semibold transition hover:opacity-90"
+            className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[28px] px-5 py-2.5 font-semibold cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_6px_16px_-8px_rgba(98,216,206,0.35)] active:translate-y-0"
             style={active.contact ? GRADIENT_BTN : OUTLINE_BTN}
             aria-current={current(active.contact)}
           >

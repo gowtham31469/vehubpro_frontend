@@ -11,10 +11,11 @@ export const DARK_PANEL_STYLE = {
   background: 'linear-gradient(145deg, #24172e, #12282c)',
   border: '1px solid #493950',
 }
-// Hover: lift slightly, brighten, and glow mint — clearly visible on the dark
-// background (a plain opacity change barely shows there).
+// Hover: lift slightly, brighten a touch and add a soft mint shadow — visible
+// on the dark background without overpowering the button. Use this on every
+// public button so hover feels the same on every page.
 export const BTN_HOVER =
-  'cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:brightness-125 hover:shadow-[0_10px_24px_-8px_rgba(98,216,206,0.5)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:brightness-100'
+  'cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_6px_16px_-8px_rgba(98,216,206,0.35)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:hover:brightness-100'
 export const PILL = `inline-flex items-center justify-center gap-2 rounded-[28px] px-[23px] py-3 text-sm font-semibold text-white ${BTN_HOVER}`
 export const PILL_SM = `inline-flex items-center justify-center gap-2 rounded-[28px] px-4 py-[9px] text-[13px] font-semibold text-white ${BTN_HOVER}`
 export const GRADIENT_BTN_STYLE = { background: DARK_GRADIENT, border: '1px solid rgba(255,255,255,0.15)' }

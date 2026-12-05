@@ -24,7 +24,7 @@ const TRUST_POINTS = [
 const IMAGE_MASK = 'linear-gradient(to bottom, transparent, black 12%, black 85%, transparent)'
 
 const BTN_BASE =
-  'inline-flex items-center justify-center gap-2 rounded-[28px] px-[23px] py-3 font-semibold text-white transition hover:opacity-90'
+  'inline-flex items-center justify-center gap-2 rounded-[28px] px-[23px] py-3 font-semibold text-white cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_6px_16px_-8px_rgba(98,216,206,0.35)] active:translate-y-0'
 
 export default function HomeHero({ tenantName, showInventory = true, showServices = true }) {
   const name = tenantName || 'We'

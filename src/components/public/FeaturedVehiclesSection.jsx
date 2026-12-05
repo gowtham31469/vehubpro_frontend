@@ -27,7 +27,7 @@ const CARD_HIGHLIGHT = {
   boxShadow: '0 0 34px rgba(100, 33, 110, 0.21)',
 }
 const PILL =
-  'inline-flex items-center justify-center gap-2 rounded-[28px] font-semibold text-white transition hover:opacity-90'
+  'inline-flex items-center justify-center gap-2 rounded-[28px] font-semibold text-white cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_6px_16px_-8px_rgba(98,216,206,0.35)] active:translate-y-0'
 const OUTLINE = { backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid #847185' }
 
 /**

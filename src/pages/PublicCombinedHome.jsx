@@ -92,7 +92,7 @@ export default function PublicCombinedHome() {
             <p className="mt-2 text-sm text-[#bfb9c7]">Get a fair valuation and a hassle-free sale, handled directly by {tenantName || 'our team'}.</p>
             <Link
               to="/portfolio/contact"
-              className="mt-5 inline-flex items-center rounded-[28px] border border-white/15 bg-[linear-gradient(110deg,#64216e,#00636b)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+              className="mt-5 inline-flex items-center rounded-[28px] border border-white/15 bg-[linear-gradient(110deg,#64216e,#00636b)] px-5 py-2.5 text-sm font-semibold text-white cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_6px_16px_-8px_rgba(98,216,206,0.35)] active:translate-y-0"
             >
               Get Started
             </Link>
@@ -104,7 +104,7 @@ export default function PublicCombinedHome() {
             <button
               type="button"
               onClick={handleContactClick}
-              className="mt-5 rounded-[28px] border border-[#847185] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+              className="mt-5 rounded-[28px] border border-[#847185] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_6px_16px_-8px_rgba(98,216,206,0.35)] active:translate-y-0"
             >
               Enquire Now
             </button>
@@ -116,13 +116,13 @@ export default function PublicCombinedHome() {
             <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 to="/portfolio/inventory"
-                className="inline-block rounded-[28px] border border-[#847185] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                className="inline-block rounded-[28px] border border-[#847185] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_6px_16px_-8px_rgba(98,216,206,0.35)] active:translate-y-0"
               >
                 View All Cars
               </Link>
               <Link
                 to="/portfolio/services"
-                className="inline-block rounded-[28px] border border-[#847185] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                className="inline-block rounded-[28px] border border-[#847185] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer transition duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_6px_16px_-8px_rgba(98,216,206,0.35)] active:translate-y-0"
               >
                 View Services
               </Link>
