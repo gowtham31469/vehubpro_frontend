@@ -70,7 +70,7 @@ export default function PublicPortfolio() {
         onHomeClick={() => scrollToId('top')}
       />
 
-      <HomeHero tenantName={tenantName} showInventory showServices={false} />
+      <HomeHero tenantName={tenantName} branding={branding} showInventory showServices={false} />
 
       <FeaturedVehiclesSection vehicles={vehicles} tenantName={tenantName} />
       <BrowseByBodyTypeSection vehicles={vehicles} />

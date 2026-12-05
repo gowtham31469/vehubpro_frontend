@@ -75,7 +75,7 @@ export default function PublicCombinedHome() {
         onHomeClick={() => scrollToId('top')}
       />
 
-      <HomeHero tenantName={tenantName} showInventory showServices />
+      <HomeHero tenantName={tenantName} branding={branding} showInventory showServices />
 
       <FeaturedVehiclesSection vehicles={vehicles} tenantName={tenantName} />
       <PopularServicesSection items={items} tenantName={tenantName} />

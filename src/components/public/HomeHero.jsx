@@ -24,8 +24,9 @@ const IMAGE_MASK = 'linear-gradient(to bottom, transparent, black 12%, black 85%
 const BTN_BASE =
   'inline-flex items-center justify-center gap-2 rounded-[28px] px-[23px] py-3 font-semibold text-white transition hover:opacity-90'
 
-export default function HomeHero({ tenantName, showInventory = true, showServices = true }) {
+export default function HomeHero({ tenantName, branding, showInventory = true, showServices = true }) {
   const name = tenantName || 'We'
+  const heroImageSrc = branding?.hero_banner_url || heroShowroomImage
 
   return (
     <section id="top">
@@ -79,8 +80,8 @@ export default function HomeHero({ tenantName, showInventory = true, showService
 
         <div className="relative mx-auto max-w-[1500px]">
           <img
-            src={heroShowroomImage}
-            alt="Classic black BMW on a circular showroom platform"
+            src={heroImageSrc}
+            alt={tenantName ? `${tenantName} showroom` : 'Classic black BMW on a circular showroom platform'}
             className="block h-auto min-h-[220px] w-full object-cover sm:min-h-0"
             style={{ maskImage: IMAGE_MASK, WebkitMaskImage: IMAGE_MASK }}
           />
