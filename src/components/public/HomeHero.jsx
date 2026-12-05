@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
-import heroShowroomImage from '../../assets/images/hero-showroom.webp'
+// JPEG, not WebP: the production server didn't serve the .webp version
+// (the only .webp in the build), while .jpg/.png assets load fine there.
+import heroShowroomImage from '../../assets/images/hero-showroom.jpg'
 import {
   DARK_GRADIENT,
   DARK_HEADING_GRADIENT,
