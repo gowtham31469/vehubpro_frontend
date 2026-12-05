@@ -1,15 +1,31 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Car, Check, ChevronDown, Cog, Fuel, Gauge, Heart, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Car, Check, ChevronDown, Heart, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useTenantBranding } from '../context/TenantBrandingContext.jsx'
 import { fetchPublicInventoryVehicles } from '../utils/publicPortfolio'
-import AccountNav from '../components/public/AccountNav.jsx'
+import PublicHeader from '../components/public/PublicHeader.jsx'
+import PublicFooter from '../components/public/PublicFooter.jsx'
+import {
+  DARK_CARD_STYLE,
+  GRADIENT_BTN_STYLE,
+  OUTLINE_BTN_STYLE,
+  PILL,
+  PHOTO_BADGE_CLS,
+  PHOTO_BADGE_STYLE,
+  BOOKED_BADGE_CLS,
+  NEW_BADGE_CLS,
+  PHOTO_HEART_BTN_CLS,
+  PHOTO_HEART_BTN_STYLE,
+  PHOTO_TOP_FADE,
+  HEART_SAVED_COLOR,
+} from '../components/public/darkUi.jsx'
 import { addToWishlist, fetchWishlist, isCustomerAuthenticated, removeFromWishlist } from '../utils/customerAuth'
 
-// Fixed portfolio theme — same palette as PublicPortfolio.jsx/PublicVehicleDetail.jsx/
-// PublicContact.jsx, deliberately NOT the tenant's dynamic brand color.
-const ACCENT = '#4B116B'
-const ACCENT_SOFT = '#F0E4F5'
+// Dark storefront theme (see components/public/darkUi.jsx) — mint accent for
+// filter controls, deliberately NOT the tenant's dynamic brand color.
+const ACCENT = '#62d8ce'
+const MUTED = '#bfb9c7'
+const CONTROL_BORDER = '#5a5163'
 
 // Matches the "vehicle_types" master rows seeded for portfolio use (see
 // backend/apps/platform/vehicles/migrations/0011_seed_body_type_vehicle_types.py).
@@ -40,8 +56,8 @@ const YEAR_BUCKETS = Array.from({ length: 8 }, (_, i) => CURRENT_YEAR - i * 2)
 
 const PAGE_SIZE = 12
 
-const inputCls = "w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-slate-300"
-const labelCls = "mb-2 block text-[10px] font-bold uppercase tracking-wide text-slate-400"
+const inputCls = "w-full rounded-xl border border-[#48404e] bg-[#1c1823] px-3 py-2.5 text-sm text-white outline-none placeholder:text-[#7d7487] focus:border-[#62d8ce]"
+const labelCls = "mb-2 block text-[10px] font-semibold uppercase tracking-[3px] text-[#62d8ce]"
 
 function fmtMoney(n) {
   return `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`
@@ -66,13 +82,13 @@ function CheckBadge({ state, accentColor, size = 20 }) {
       className="flex shrink-0 items-center justify-center rounded-full border-2 transition"
       style={{
         width: size, height: size,
-        borderColor: filled ? accentColor : '#CBD5E1',
+        borderColor: filled ? accentColor : CONTROL_BORDER,
         backgroundColor: filled ? accentColor : 'transparent',
       }}
     >
-      {state === 'checked' ? <Check size={Math.round(size * 0.6)} className="text-white" strokeWidth={3} /> : null}
+      {state === 'checked' ? <Check size={Math.round(size * 0.6)} className="text-[#100e15]" strokeWidth={3} /> : null}
       {state === 'partial' ? (
-        <span className="rounded-[2px] bg-white" style={{ width: Math.round(size * 0.4), height: Math.round(size * 0.4) }} />
+        <span className="rounded-[2px] bg-[#100e15]" style={{ width: Math.round(size * 0.4), height: Math.round(size * 0.4) }} />
       ) : null}
     </span>
   )
@@ -109,12 +125,12 @@ function PriceRangeSlider({ min, max, valueMin, valueMax, onChange, accentColor 
 
   return (
     <div>
-      <div className="flex items-center justify-between text-sm font-extrabold text-slate-900">
+      <div className="flex items-center justify-between text-sm font-extrabold text-[#faf8fc]">
         <span>{fmtMoney(valueMin)}</span>
         <span>{fmtMoney(valueMax)}</span>
       </div>
       <div className="relative mt-4 h-4">
-        <div className="absolute top-1/2 h-1.5 w-full -translate-y-1/2 rounded-full bg-slate-200" />
+        <div className="absolute top-1/2 h-1.5 w-full -translate-y-1/2 rounded-full bg-white/10" />
         <div
           className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full"
           style={{ left: `${minPct}%`, right: `${100 - maxPct}%`, backgroundColor: accentColor }}
@@ -140,7 +156,7 @@ function PriceRangeSlider({ min, max, valueMin, valueMax, onChange, accentColor 
           aria-label="Maximum price"
         />
       </div>
-      <div className="mt-2 flex items-center justify-between text-xs font-semibold text-slate-400">
+      <div className="mt-2 flex items-center justify-between text-xs font-semibold text-[#a9a1b4]">
         <span>Minimum</span>
         <span>Maximum</span>
       </div>
@@ -163,11 +179,11 @@ function BucketFilterGroup({ value, options, formatLabel, onSelect, accentColor 
           >
             <span
               className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition"
-              style={{ borderColor: selected ? accentColor : '#CBD5E1' }}
+              style={{ borderColor: selected ? accentColor : CONTROL_BORDER }}
             >
               {selected ? <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accentColor }} /> : null}
             </span>
-            <span className="text-sm text-slate-600">{formatLabel(opt)}</span>
+            <span className="text-sm text-[#bfb9c7]">{formatLabel(opt)}</span>
           </button>
         )
       })}
@@ -185,10 +201,10 @@ function CheckboxFilterGroup({ options, selected, onToggle, accentColor, formatL
             type="checkbox"
             checked={selected.includes(opt)}
             onChange={() => onToggle(opt)}
-            className="h-4 w-4 shrink-0 rounded border-slate-300 bg-transparent"
+            className="h-4 w-4 shrink-0 rounded border-[#5a5163] bg-transparent"
             style={{ accentColor }}
           />
-          <span className="text-sm capitalize text-slate-600">{formatLabel ? formatLabel(opt) : opt}</span>
+          <span className="text-sm capitalize text-[#bfb9c7]">{formatLabel ? formatLabel(opt) : opt}</span>
         </label>
       ))}
     </div>
@@ -209,7 +225,7 @@ function ColorSwatchGroup({ options, selected, onToggle, accentColor }) {
             className="relative h-10 w-10 rounded-xl border-2 transition"
             style={{
               backgroundColor: c.hex,
-              borderColor: active ? accentColor : c.code === 'white' ? '#CBD5E1' : 'transparent',
+              borderColor: active ? accentColor : c.code === 'white' || c.code === 'black' ? CONTROL_BORDER : 'transparent',
               boxShadow: active ? `0 0 0 2px ${accentColor}55` : undefined,
             }}
             aria-label={c.name}
@@ -435,7 +451,7 @@ export default function PublicInventoryListing() {
 
   if (tenantError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white px-6 text-center text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#100e15] px-6 text-center text-[#bfb9c7]">
         <p>This dealership page could not be found.</p>
       </div>
     )
@@ -443,7 +459,7 @@ export default function PublicInventoryListing() {
 
   if (branding?.has_portfolio_access === false) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white px-6 text-center text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#100e15] px-6 text-center text-[#bfb9c7]">
         <p>This dealership does not have the Portfolio module enabled.</p>
       </div>
     )
@@ -452,50 +468,36 @@ export default function PublicInventoryListing() {
   const hasServices = branding?.has_services_access === true
 
   return (
-    <div className="min-h-screen bg-[#F6F5FA] font-sans">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between px-6 py-4">
-          <Link to="/" className="flex items-center gap-2.5">
-            {brandingLogoUrl ? (
-              <img src={brandingLogoUrl} alt={tenantName} className="h-12 w-12 rounded-lg object-contain" />
-            ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg" style={{ backgroundColor: ACCENT_SOFT }}>
-                <Car size={22} style={{ color: ACCENT }} />
-              </div>
-            )}
-            <span className="text-lg font-extrabold uppercase tracking-tight text-slate-900">{tenantName || 'Showroom'}</span>
-          </Link>
-          <nav className="hidden items-center gap-8 text-sm font-semibold text-slate-500 md:flex">
-            <Link to="/" className="transition hover:text-slate-900">Home</Link>
-            <span className="text-slate-900">All Cars</span>
-            {hasServices ? (
-              <Link to="/portfolio/services" className="transition hover:text-slate-900">Services</Link>
-            ) : null}
-            <Link to="/portfolio/contact" className="transition hover:text-slate-900">Contact</Link>
-            <AccountNav />
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#100e15] font-sans text-[#faf8fc]">
+      <PublicHeader
+        brandingLogoUrl={brandingLogoUrl}
+        tenantName={tenantName}
+        showInventory
+        showServices={hasServices}
+        onHomeClick={() => navigate('/')}
+      />
 
-      <div className="mx-auto max-w-[1240px] px-6 py-10">
-        <div className="mb-8">
-          <h1 className="text-2xl font-extrabold uppercase tracking-tight text-slate-900 md:text-3xl">All Cars</h1>
-          <p className="mt-1 text-sm text-slate-500">
+      <div className="mx-auto max-w-[1500px] px-[5%] pb-11 pt-6 sm:px-[6%]">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="text-[11px] font-semibold uppercase" style={{ letterSpacing: '4px', color: ACCENT }}>Our Collection</div>
+            <h1 className="mt-1 text-[28px] font-bold leading-tight" style={{ letterSpacing: '-0.04em' }}>All Cars</h1>
+          </div>
+          <p className="text-sm" style={{ color: MUTED }}>
             {loading ? 'Loading vehicles…' : `${filteredVehicles.length} vehicle${filteredVehicles.length === 1 ? '' : 's'} found`}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[300px_1fr]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
           {/* Filters sidebar — sticks below the header and scrolls within its
               own box once the filter list outgrows the viewport, instead of
               scrolling away with the results below it. */}
           <aside
-            className={`${filtersOpen ? 'block' : 'hidden'} lg:sticky lg:top-[84px] lg:block lg:max-h-[calc(100vh-104px)] lg:self-start lg:overflow-y-auto`}
+            className={`${filtersOpen ? 'block' : 'hidden'} lg:sticky lg:top-[121px] lg:block lg:max-h-[calc(100vh-137px)] lg:self-start lg:overflow-y-auto`}
           >
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/70">
+            <div className="rounded-[22px] p-5" style={DARK_CARD_STYLE}>
               <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm font-extrabold uppercase tracking-wide text-slate-900">Filters</p>
+                <p className="text-sm font-extrabold uppercase tracking-wide text-[#faf8fc]">Filters</p>
                 {activeFilterCount > 0 ? (
                   <button type="button" onClick={clearFilters} className="text-xs font-bold hover:underline" style={{ color: ACCENT }}>
                     Clear all ({activeFilterCount})
@@ -503,11 +505,11 @@ export default function PublicInventoryListing() {
                 ) : null}
               </div>
 
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-white/[0.07]">
                 <div className="pb-4">
                   <label className={labelCls}>Search</label>
                   <div className="relative">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a9a1b4]" />
                     <input
                       value={filters.search}
                       onChange={(e) => setFilter('search', e.target.value)}
@@ -541,11 +543,11 @@ export default function PublicInventoryListing() {
                       placeholder="Search"
                       className={`${inputCls} pr-9`}
                     />
-                    <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a9a1b4]" />
                   </div>
                   <div className="max-h-80 space-y-1 overflow-y-auto pr-1">
                     {visibleBrandTree.length === 0 ? (
-                      <p className="py-2 text-xs text-slate-400">No brands match your search.</p>
+                      <p className="py-2 text-xs text-[#a9a1b4]">No brands match your search.</p>
                     ) : (
                       visibleBrandTree.map((b) => {
                         const checkedModelCount = b.models.filter((m) => filters.models.includes(`${b.name}||${m}`)).length
@@ -557,7 +559,7 @@ export default function PublicInventoryListing() {
                         const expanded = expandedBrands.has(b.name) || Boolean(brandSearch.trim()) || brandState !== 'unchecked'
                         const hasModels = b.models.length > 0
                         return (
-                          <div key={b.name} className="rounded-xl border border-transparent px-1 transition hover:border-slate-100">
+                          <div key={b.name} className="rounded-xl border border-transparent px-1 transition hover:border-white/10">
                             <div
                               role={hasModels ? 'button' : undefined}
                               tabIndex={hasModels ? 0 : undefined}
@@ -582,13 +584,13 @@ export default function PublicInventoryListing() {
                                   className="sr-only"
                                 />
                               </label>
-                              <span className="flex-1 truncate text-sm font-semibold text-slate-900">{b.name}</span>
+                              <span className="flex-1 truncate text-sm font-semibold text-[#faf8fc]">{b.name}</span>
                               {hasModels ? (
-                                <ChevronDown size={14} className={`shrink-0 text-slate-400 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                                <ChevronDown size={14} className={`shrink-0 text-[#a9a1b4] transition-transform ${expanded ? 'rotate-180' : ''}`} />
                               ) : null}
                             </div>
                             {expanded && b.models.length > 0 ? (
-                              <div className="ml-2.5 space-y-0.5 border-l border-slate-200 pb-1 pl-4">
+                              <div className="ml-2.5 space-y-0.5 border-l border-white/10 pb-1 pl-4">
                                 {b.models.map((m) => {
                                   const key = `${b.name}||${m}`
                                   const modelChecked = filters.models.includes(key)
@@ -603,7 +605,7 @@ export default function PublicInventoryListing() {
                                           className="sr-only"
                                         />
                                       </label>
-                                      <span className="text-sm text-slate-600">{m}</span>
+                                      <span className="text-sm text-[#bfb9c7]">{m}</span>
                                     </div>
                                   )
                                 })}
@@ -641,7 +643,7 @@ export default function PublicInventoryListing() {
                 <div className="py-4">
                   <label className={labelCls}>Fuel Type</label>
                   {fuelTypeOptions.length === 0 ? (
-                    <p className="text-xs text-slate-400">No fuel types in current inventory.</p>
+                    <p className="text-xs text-[#a9a1b4]">No fuel types in current inventory.</p>
                   ) : (
                     <CheckboxFilterGroup
                       options={fuelTypeOptions}
@@ -692,80 +694,102 @@ export default function PublicInventoryListing() {
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
-              className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-bold text-slate-900 shadow-sm lg:hidden"
+              className="mb-4 flex w-full items-center justify-center gap-2 rounded-[28px] border border-[#847185] bg-white/[0.03] py-2.5 text-sm font-semibold text-white lg:hidden"
             >
               {filtersOpen ? <X size={16} /> : <SlidersHorizontal size={16} />}
               {filtersOpen ? 'Hide Filters' : `Show Filters${activeFilterCount ? ` (${activeFilterCount})` : ''}`}
             </button>
 
             {loading ? (
-              <p className="py-16 text-center text-slate-400">Loading All Cars…</p>
+              <p className="py-16 text-center text-[#a9a1b4]">Loading All Cars…</p>
             ) : loadError ? (
-              <p className="py-16 text-center text-rose-600">{loadError}</p>
+              <p className="py-16 text-center text-rose-400">{loadError}</p>
             ) : filteredVehicles.length === 0 ? (
-              <p className="py-16 text-center text-slate-400">No vehicles match your filters right now.</p>
+              <p className="py-16 text-center text-[#a9a1b4]">No vehicles match your filters right now.</p>
             ) : (
               <>
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                  {visibleVehicles.map((v) => (
-                    <div key={v.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/70 transition-shadow hover:shadow-md">
-                      <div className="relative h-40 bg-slate-100">
-                        {v.cover_thumbnail_url || v.photo_urls?.[0] ? (
-                          <img src={v.cover_thumbnail_url || v.photo_urls[0]} alt={`${v.brand_name} ${v.vehicle_model_name}`} className="h-full w-full object-contain" />
-                        ) : (
-                          <div className="flex h-full items-center justify-center">
-                            <Car size={36} className="text-slate-300" />
-                          </div>
-                        )}
-                        {v.status === 'booked' ? (
-                          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow">
-                            <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                            Booked
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {visibleVehicles.map((v) => {
+                    const saved = wishlistIds.has(v.id)
+                    const booked = v.status === 'booked'
+                    const photo = v.cover_thumbnail_url || v.photo_urls?.[0]
+                    // Two short detail lines (year · km, then fuel · gearbox) so
+                    // nothing gets cut off with "…" on narrower cards.
+                    const detailsTop = [v.year, `${Number(v.mileage_km || 0).toLocaleString('en-IN')} km`].filter(Boolean)
+                    const detailsBottom = [
+                      v.fuel_type_name,
+                      v.transmission ? v.transmission.charAt(0).toUpperCase() + v.transmission.slice(1) : null,
+                    ].filter(Boolean)
+                    return (
+                      <article
+                        key={v.id}
+                        className="relative min-w-0 overflow-hidden rounded-[18px] transition duration-200 hover:-translate-y-1 hover:!border-[#62d8ce]"
+                        style={DARK_CARD_STYLE}
+                      >
+                        <div className="relative bg-black/20" style={{ aspectRatio: 1.7 }}>
+                          {photo ? (
+                            <img
+                              src={photo}
+                              alt={`${v.brand_name} ${v.vehicle_model_name}`}
+                              className={`h-full w-full object-cover ${booked ? 'opacity-70' : ''}`}
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <Car size={36} className="text-white/20" />
+                            </div>
+                          )}
+                          <span className={PHOTO_TOP_FADE} />
+                          <span className="absolute left-2.5 right-14 top-2.5 flex flex-wrap items-center gap-1.5">
+                            <span className={PHOTO_BADGE_CLS} style={PHOTO_BADGE_STYLE}>
+                              {v.vehicle_type_name || 'Car'}
+                            </span>
+                            {booked ? (
+                              <span className={BOOKED_BADGE_CLS}>
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#1a1206]" />
+                                Booked
+                              </span>
+                            ) : isNewListing(v.created_at) ? (
+                              <span className={NEW_BADGE_CLS} style={GRADIENT_BTN_STYLE}>
+                                New
+                              </span>
+                            ) : null}
                           </span>
-                        ) : isNewListing(v.created_at) ? (
-                          <span className="absolute right-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow" style={{ backgroundColor: ACCENT }}>
-                            New
-                          </span>
-                        ) : null}
-                        <button
-                          type="button"
-                          onClick={() => handleToggleWishlist(v.id)}
-                          aria-label={wishlistIds.has(v.id) ? 'Remove from wishlist' : 'Add to wishlist'}
-                          className={`absolute left-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow transition hover:bg-white ${wishlistIds.has(v.id) ? 'text-rose-500' : 'text-slate-400'}`}
-                        >
-                          <Heart size={16} fill={wishlistIds.has(v.id) ? 'currentColor' : 'none'} />
-                        </button>
-                        {v.status === 'booked' ? (
-                          <div className="absolute inset-0 bg-slate-900/10" />
-                        ) : null}
-                      </div>
-                      <div className="p-4">
-                        <p className="font-bold text-slate-900">{v.year} {v.brand_name} {v.vehicle_model_name}</p>
-                        <p className="mt-0.5 text-lg font-extrabold" style={{ color: ACCENT }}>{fmtMoney(v.listing_price)}</p>
-                        <div className="mt-3 grid grid-cols-3 gap-1.5 text-center text-[11px] text-slate-500">
-                          <div className="flex flex-col items-center gap-1 rounded-lg bg-slate-50 py-2">
-                            <Gauge size={14} />
-                            {Number(v.mileage_km || 0).toLocaleString('en-IN')} km
-                          </div>
-                          <div className="flex flex-col items-center gap-1 rounded-lg bg-slate-50 py-2 capitalize">
-                            <Cog size={14} />
-                            {v.transmission}
-                          </div>
-                          <div className="flex flex-col items-center gap-1 rounded-lg bg-slate-50 py-2">
-                            <Fuel size={14} />
-                            {v.fuel_type_name}
+                          <button
+                            type="button"
+                            onClick={() => handleToggleWishlist(v.id)}
+                            aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+                            aria-pressed={saved}
+                            title={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+                            className={PHOTO_HEART_BTN_CLS}
+                            style={PHOTO_HEART_BTN_STYLE}
+                          >
+                            <Heart
+                              size={17}
+                              strokeWidth={2.2}
+                              color={saved ? HEART_SAVED_COLOR : '#ffffff'}
+                              fill={saved ? HEART_SAVED_COLOR : 'none'}
+                            />
+                          </button>
+                        </div>
+
+                        <div className="px-4 pb-4 pt-3">
+                          <h3 className="truncate text-base font-bold">{v.brand_name} {v.vehicle_model_name}</h3>
+                          <p className="mt-0.5 truncate text-xs" style={{ color: MUTED }}>{detailsTop.join(' · ')}</p>
+                          <p className="mt-0.5 min-h-[1rem] truncate text-xs" style={{ color: MUTED }}>{detailsBottom.join(' · ')}</p>
+                          <div className="mt-3 flex items-center justify-between gap-2">
+                            <p className="text-[15px] font-bold" style={{ color: ACCENT }}>{fmtMoney(v.listing_price)}</p>
+                            <Link
+                              to={`/portfolio/inventory/${v.id}`}
+                              className="inline-flex shrink-0 items-center rounded-[28px] px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+                              style={OUTLINE_BTN_STYLE}
+                            >
+                              View Car →
+                            </Link>
                           </div>
                         </div>
-                        <Link
-                          to={`/portfolio/inventory/${v.id}`}
-                          className="mt-4 flex w-full items-center justify-center rounded-full py-2 text-sm font-bold text-white transition hover:opacity-90"
-                          style={{ backgroundColor: ACCENT }}
-                        >
-                          View Details
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
+                      </article>
+                    )
+                  })}
                 </div>
 
                 {visibleCount < filteredVehicles.length ? (
@@ -773,7 +797,8 @@ export default function PublicInventoryListing() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                      className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                      className={PILL}
+                      style={OUTLINE_BTN_STYLE}
                     >
                       Load More ({filteredVehicles.length - visibleCount} remaining)
                     </button>
@@ -785,11 +810,14 @@ export default function PublicInventoryListing() {
         </div>
       </div>
 
-      <footer className="border-t border-slate-200 bg-white py-8">
-        <div className="mx-auto max-w-[1240px] px-6 text-center text-xs text-slate-400">
-          © {new Date().getFullYear()} {tenantName || 'Showroom'}. All rights reserved.
-        </div>
-      </footer>
+      <PublicFooter
+        brandingLogoUrl={brandingLogoUrl}
+        tenantName={tenantName}
+        branding={branding}
+        showInventory
+        showServices={hasServices}
+        onHomeClick={() => navigate('/')}
+      />
     </div>
   )
 }

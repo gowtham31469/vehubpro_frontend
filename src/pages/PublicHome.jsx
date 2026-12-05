@@ -31,7 +31,7 @@ export default function PublicHome() {
   // rather than "neither module enabled".
   const stillLoading = branding?.has_portfolio_access === undefined && branding?.has_services_access === undefined
   if (stillLoading) {
-    return <div className="min-h-screen bg-[#F6F5FA]" />
+    return <div className="min-h-screen bg-[#100e15]" />
   }
 
   const hasPortfolio = branding?.has_portfolio_access === true

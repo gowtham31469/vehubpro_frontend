@@ -3,11 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { useTenantBranding } from '../context/TenantBrandingContext.jsx'
 import PublicHeader from '../components/public/PublicHeader.jsx'
 import PublicFooter from '../components/public/PublicFooter.jsx'
-import { ACCENT, BTN_SHADOW } from '../components/public/theme.js'
+import { BTN_HOVER, DARK_PANEL_STYLE, GRADIENT_BTN_STYLE } from '../components/public/darkUi.jsx'
 import { changePassword, getProfile, isCustomerAuthenticated, updateProfile } from '../utils/customerAuth'
 
-const inputCls = 'mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-slate-300'
-const disabledInputCls = 'mt-2 block w-full rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm text-slate-400 outline-none'
+const inputCls = 'mt-1.5 block w-full rounded-xl border border-[#48404e] bg-[#1c1823] px-4 py-2.5 text-sm text-white outline-none placeholder:text-[#7d7487] focus:border-[#62d8ce]'
+const disabledInputCls = 'mt-1.5 block w-full cursor-not-allowed rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-[#a9a1b4] outline-none'
+const labelCls = 'text-[11px] font-semibold uppercase tracking-[3px] text-[#62d8ce]'
+const successCls = 'rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300'
+const errorCls = 'rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300'
+const submitCls = `rounded-[28px] px-6 py-2.5 text-sm font-semibold text-white ${BTN_HOVER}`
 
 export default function PublicCustomerAccount() {
   const { branding, brandingLogoUrl, tenantName, tenantError } = useTenantBranding()
@@ -46,10 +50,10 @@ export default function PublicCustomerAccount() {
 
   if (tenantError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white px-4 text-center text-slate-900">
+      <div className="flex min-h-screen items-center justify-center bg-[#100e15] px-4 text-center text-[#faf8fc]">
         <div>
           <h1 className="text-xl font-bold">Dealership not found</h1>
-          <p className="mt-2 text-sm text-slate-500">Please check the URL and try again.</p>
+          <p className="mt-2 text-sm text-[#bfb9c7]">Please check the URL and try again.</p>
         </div>
       </div>
     )
@@ -101,7 +105,7 @@ export default function PublicCustomerAccount() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F5FA] font-sans text-slate-900">
+    <div className="flex min-h-screen flex-col font-sans text-[#faf8fc]" style={{ background: 'radial-gradient(ellipse at 15% 60%, #35113e, transparent 48%), radial-gradient(ellipse at 85% 60%, #063b40, transparent 46%), #100e15' }}>
       <PublicHeader
         brandingLogoUrl={brandingLogoUrl}
         tenantName={tenantName}
@@ -110,19 +114,20 @@ export default function PublicCustomerAccount() {
         onHomeClick={() => navigate('/')}
       />
 
-      <div className="mx-auto w-full max-w-2xl flex-1 px-4 py-14">
-        <h1 className="text-2xl font-bold text-slate-900">My Account</h1>
-        <p className="mt-1 text-sm text-slate-500">Manage your profile and password.</p>
+      <div className="mx-auto w-full max-w-5xl flex-1 px-[5%] pb-10 pt-6 sm:px-6">
+        <div className="text-[11px] font-semibold uppercase" style={{ letterSpacing: '4px', color: '#62d8ce' }}>Your account</div>
+        <h1 className="mt-1 text-[28px] font-bold leading-tight" style={{ letterSpacing: '-0.04em' }}>My Profile</h1>
+        <p className="mt-1 text-sm text-[#bfb9c7]">Manage your profile and password.</p>
 
         {loading ? (
-          <p className="mt-8 text-sm text-slate-400">Loading…</p>
+          <p className="mt-5 text-sm text-[#a9a1b4]">Loading…</p>
         ) : (
-          <div className="mt-8 space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-900">Profile</h2>
-              <form className="mt-5 space-y-5" onSubmit={handleSaveProfile} noValidate>
+          <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+            <div className="rounded-[22px] p-5 sm:p-6" style={DARK_PANEL_STYLE}>
+              <h2 className="text-lg font-bold text-[#faf8fc]">Profile</h2>
+              <form className="mt-4 space-y-3.5" onSubmit={handleSaveProfile} noValidate>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-slate-400" htmlFor="fullName">Name</label>
+                  <label className={labelCls} htmlFor="fullName">Name</label>
                   <input
                     id="fullName"
                     type="text"
@@ -132,34 +137,34 @@ export default function PublicCustomerAccount() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-slate-400" htmlFor="accountEmail">Email</label>
+                  <label className={labelCls} htmlFor="accountEmail">Email</label>
                   <input id="accountEmail" type="email" value={email} disabled className={disabledInputCls} />
-                  <p className="mt-1.5 text-xs text-slate-400">Email can't be changed.</p>
+                  <p className="mt-1 text-xs text-[#a9a1b4]">Email can't be changed.</p>
                 </div>
 
                 {profileMessage ? (
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{profileMessage}</div>
+                  <div className={successCls}>{profileMessage}</div>
                 ) : null}
                 {profileError ? (
-                  <div className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">{profileError}</div>
+                  <div className={errorCls}>{profileError}</div>
                 ) : null}
 
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                  style={{ backgroundColor: ACCENT, boxShadow: BTN_SHADOW }}
+                  className={submitCls}
+                  style={GRADIENT_BTN_STYLE}
                 >
                   {savingProfile ? 'Saving...' : 'Save Changes'}
                 </button>
               </form>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-900">Change Password</h2>
-              <form className="mt-5 space-y-5" onSubmit={handleChangePassword} noValidate>
+            <div className="rounded-[22px] p-5 sm:p-6" style={DARK_PANEL_STYLE}>
+              <h2 className="text-lg font-bold text-[#faf8fc]">Change Password</h2>
+              <form className="mt-4 space-y-3.5" onSubmit={handleChangePassword} noValidate>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-slate-400" htmlFor="currentPassword">Current Password</label>
+                  <label className={labelCls} htmlFor="currentPassword">Current Password</label>
                   <input
                     id="currentPassword"
                     type="password"
@@ -170,7 +175,7 @@ export default function PublicCustomerAccount() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-slate-400" htmlFor="newPassword">New Password</label>
+                  <label className={labelCls} htmlFor="newPassword">New Password</label>
                   <input
                     id="newPassword"
                     type="password"
@@ -181,7 +186,7 @@ export default function PublicCustomerAccount() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-slate-400" htmlFor="confirmPassword">Confirm New Password</label>
+                  <label className={labelCls} htmlFor="confirmPassword">Confirm New Password</label>
                   <input
                     id="confirmPassword"
                     type="password"
@@ -193,17 +198,17 @@ export default function PublicCustomerAccount() {
                 </div>
 
                 {passwordMessage ? (
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{passwordMessage}</div>
+                  <div className={successCls}>{passwordMessage}</div>
                 ) : null}
                 {passwordError ? (
-                  <div className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">{passwordError}</div>
+                  <div className={errorCls}>{passwordError}</div>
                 ) : null}
 
                 <button
                   type="submit"
                   disabled={savingPassword}
-                  className="rounded-xl px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                  style={{ backgroundColor: ACCENT, boxShadow: BTN_SHADOW }}
+                  className={submitCls}
+                  style={GRADIENT_BTN_STYLE}
                 >
                   {savingPassword ? 'Saving...' : 'Change Password'}
                 </button>

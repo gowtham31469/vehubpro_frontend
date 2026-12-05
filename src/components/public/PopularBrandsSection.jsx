@@ -1,5 +1,13 @@
 import { Link } from 'react-router-dom'
-import { ACCENT } from './theme'
+import { DARK_MINT, DARK_MUTED, DARK_TEXT } from './theme'
+import {
+  CARD_HOVER,
+  DARK_CARD_STYLE,
+  DARK_SECTION_BORDER,
+  DarkSectionHeading,
+  OUTLINE_BTN_STYLE,
+  PILL,
+} from './darkUi.jsx'
 
 /**
  * Only brands with live inventory get shown here — brand masters with zero
@@ -36,46 +44,47 @@ export default function PopularBrandsSection({ vehicles, allBrands }) {
   if (brandCounts.length === 0) return null
 
   return (
-    <section id="brands" className="border-t border-slate-200/70 px-6 py-16">
-      <div className="mx-auto max-w-[1240px]">
-        <h2 className="text-center text-2xl font-extrabold uppercase tracking-tight text-slate-900 md:text-3xl">Explore Popular Brands</h2>
+    <section id="brands" className="border-t" style={{ borderColor: DARK_SECTION_BORDER }}>
+      <div className="mx-auto max-w-[1500px] px-[5%] py-11 sm:px-[6%] sm:py-16">
+        <DarkSectionHeading eyebrow="Top makes" title="Explore Popular Brands" />
 
         {popularBrands.length > 0 ? (
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          <div className="flex flex-wrap justify-center gap-4">
             {/* brandCounts (and therefore popularBrands) is already sorted
                 by count descending, so this is simply the top 12. */}
             {popularBrands.slice(0, 12).map((b) => (
               <Link
                 key={b.name}
                 to={`/portfolio/inventory?brand=${encodeURIComponent(b.name)}`}
-                className="group flex flex-col items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 py-6 text-center shadow-sm transition hover:border-slate-300 hover:shadow-md"
+                className={`group flex w-[calc(50%-8px)] flex-col items-center gap-2.5 rounded-[22px] px-4 py-6 text-center sm:w-[calc((100%-32px)/3)] md:w-[calc((100%-48px)/4)] lg:w-[calc((100%-80px)/6)] ${CARD_HOVER}`}
+                style={DARK_CARD_STYLE}
               >
                 {b.logoUrl ? (
-                  <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-white p-2 shadow-sm transition group-hover:scale-105">
+                  <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[#f7f7f7] p-2 transition group-hover:scale-105">
                     <img src={b.logoUrl} alt={b.name} className="h-full w-full object-contain" />
                   </span>
                 ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-base font-bold text-slate-500 transition group-hover:scale-105">
+                  <span
+                    className="flex h-12 w-12 items-center justify-center rounded-full text-base font-bold transition group-hover:scale-105"
+                    style={{ backgroundColor: '#1c1823', border: '1px solid #43414c', color: DARK_MINT }}
+                  >
                     {b.name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
-                <span className="text-sm font-semibold text-slate-900">{b.name}</span>
-                <span className="text-xs font-bold" style={{ color: ACCENT }}>
+                <span className="text-sm font-semibold" style={{ color: DARK_TEXT }}>{b.name}</span>
+                <span className="text-xs font-bold" style={{ color: DARK_MINT }}>
                   {b.count} {b.count === 1 ? 'car' : 'cars'}
                 </span>
               </Link>
             ))}
           </div>
         ) : (
-          <p className="mt-6 text-center text-sm text-slate-400">No listings yet — check back soon.</p>
+          <p className="mt-6 text-center text-sm" style={{ color: DARK_MUTED }}>No listings yet — check back soon.</p>
         )}
 
         <div className="mt-8 flex justify-center">
-          <Link
-            to="/portfolio/inventory"
-            className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            View all cars
+          <Link to="/portfolio/inventory" className={PILL} style={OUTLINE_BTN_STYLE}>
+            View All Cars →
           </Link>
         </div>
       </div>

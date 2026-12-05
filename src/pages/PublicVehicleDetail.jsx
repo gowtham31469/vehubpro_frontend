@@ -4,7 +4,9 @@ import { ArrowLeft, Calendar, Car, Check, CheckCircle2, ChevronLeft, ChevronRigh
 import { useTenantBranding } from '../context/TenantBrandingContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { fetchPublicInventoryVehicleDetail } from '../utils/publicPortfolio'
-import AccountNav from '../components/public/AccountNav.jsx'
+import PublicHeader from '../components/public/PublicHeader.jsx'
+import PublicFooter from '../components/public/PublicFooter.jsx'
+import { BTN_HOVER, DARK_CARD_STYLE, DARK_PANEL_STYLE, GRADIENT_BTN_STYLE, OUTLINE_BTN_STYLE } from '../components/public/darkUi.jsx'
 import {
   addToWishlist,
   bookVisit,
@@ -14,11 +16,16 @@ import {
   removeFromWishlist,
 } from '../utils/customerAuth'
 
-// Fixed portfolio theme — same palette as PublicPortfolio.jsx/PublicContact.jsx,
-// deliberately NOT the tenant's dynamic brand color (theme.accent/accentSoft).
-const ACCENT = '#4B116B'
-const ACCENT_SOFT = '#F0E4F5'
-const BTN_SHADOW = '0 10px 25px -8px rgba(75, 17, 107, 0.5)'
+// Dark storefront theme (see components/public/darkUi.jsx) — mint accent,
+// deliberately NOT the tenant's dynamic brand color.
+const ACCENT = '#62d8ce'
+const ACCENT_SOFT = 'rgba(98, 216, 206, 0.12)'
+const CARD_CLS = 'rounded-[22px] p-6'
+const DARK_INPUT_CLS =
+  'mt-2 block w-full rounded-xl border border-[#48404e] bg-[#1c1823] px-4 py-2.5 text-sm text-white outline-none [color-scheme:dark] placeholder:text-[#7d7487] focus:border-[#62d8ce]'
+const ROUND_ICON_BTN =
+  'flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#bfb9c7] transition hover:text-white'
+const ARROW_BTN = 'border border-[#43414c] bg-[#1c1823] text-[#62d8ce] shadow-lg transition hover:text-white'
 
 function fmtMoney(n) {
   return `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`
@@ -181,7 +188,7 @@ export default function PublicVehicleDetail() {
 
   if (tenantError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white px-6 text-center text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#100e15] px-6 text-center text-[#bfb9c7]">
         <p>This dealership page could not be found.</p>
       </div>
     )
@@ -189,7 +196,7 @@ export default function PublicVehicleDetail() {
 
   if (branding?.has_portfolio_access === false) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white px-6 text-center text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#100e15] px-6 text-center text-[#bfb9c7]">
         <p>This dealership does not have the Portfolio module enabled.</p>
       </div>
     )
@@ -226,42 +233,25 @@ export default function PublicVehicleDetail() {
     .filter((group) => group.features.length > 0)
 
   return (
-    <div className="min-h-screen bg-[#F6F5FA] font-sans">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between px-6 py-4">
-          <Link to="/" className="flex items-center gap-2.5">
-            {brandingLogoUrl ? (
-              <img src={brandingLogoUrl} alt={tenantName} className="h-12 w-12 rounded-lg object-contain" />
-            ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg" style={{ backgroundColor: ACCENT_SOFT }}>
-                <Car size={22} style={{ color: ACCENT }} />
-              </div>
-            )}
-            <span className="text-lg font-extrabold uppercase tracking-tight text-slate-900">{tenantName || 'Showroom'}</span>
-          </Link>
-          <nav className="hidden items-center gap-8 text-sm font-semibold text-slate-500 md:flex">
-            <Link to="/" className="transition hover:text-slate-900">Home</Link>
-            <Link to="/portfolio/inventory" className="text-slate-900">All Cars</Link>
-            {hasServices ? (
-              <Link to="/portfolio/services" className="transition hover:text-slate-900">Services</Link>
-            ) : null}
-            <Link to="/portfolio/contact" className="transition hover:text-slate-900">Contact</Link>
-            <AccountNav />
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#100e15] font-sans text-[#faf8fc]">
+      <PublicHeader
+        brandingLogoUrl={brandingLogoUrl}
+        tenantName={tenantName}
+        showInventory
+        showServices={hasServices}
+        onHomeClick={() => navigate('/')}
+      />
 
-      <div className="mx-auto max-w-[1240px] px-6 py-10">
-        <Link to="/portfolio/inventory" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition hover:text-slate-900">
+      <div className="mx-auto max-w-[1500px] px-[5%] pb-11 pt-6 sm:px-[6%]">
+        <Link to="/portfolio/inventory" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#bfb9c7] transition hover:text-[#62d8ce]">
           <ArrowLeft size={15} /> Back to All Cars
         </Link>
 
         {loading ? (
-          <p className="py-24 text-center text-slate-400">Loading vehicle…</p>
+          <p className="py-24 text-center text-[#a9a1b4]">Loading vehicle…</p>
         ) : loadError ? (
           <div className="py-24 text-center">
-            <p className="text-slate-500">{loadError}</p>
+            <p className="text-[#bfb9c7]">{loadError}</p>
             <Link to="/portfolio/inventory" className="mt-4 inline-block text-sm font-bold" style={{ color: ACCENT }}>
               View other cars
             </Link>
@@ -276,7 +266,7 @@ export default function PublicVehicleDetail() {
                 off-screen — min-w-0 lets it actually shrink to fit. */}
             <div className="min-w-0">
               <div
-                className="relative aspect-video touch-pan-y overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm"
+                className="relative aspect-video touch-pan-y overflow-hidden rounded-[22px] border border-[#43414c] bg-black/30"
                 onTouchStart={handlePhotoTouchStart}
                 onTouchEnd={(e) => handlePhotoTouchEnd(e, photos.length)}
               >
@@ -299,11 +289,11 @@ export default function PublicVehicleDetail() {
                   </button>
                 ) : (
                   <div className="flex h-full items-center justify-center">
-                    <Car size={48} className="text-slate-300" />
+                    <Car size={48} className="text-white/20" />
                   </div>
                 )}
                 {isNewListing(vehicle.created_at) ? (
-                  <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-bold text-white shadow" style={{ backgroundColor: ACCENT }}>New</span>
+                  <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-bold text-white shadow" style={GRADIENT_BTN_STYLE}>New</span>
                 ) : null}
                 {photos.length > 1 ? (
                   <>
@@ -342,7 +332,7 @@ export default function PublicVehicleDetail() {
                         type="button"
                         onClick={() => setActivePhoto(i)}
                         className="h-14 w-20 shrink-0 snap-start overflow-hidden rounded-lg border-2 transition sm:h-16 sm:w-24"
-                        style={{ borderColor: i === activePhoto ? ACCENT : '#E2E8F0' }}
+                        style={{ borderColor: i === activePhoto ? ACCENT : '#43414c' }}
                       >
                         <img src={url} alt="" className="h-full w-full object-cover" />
                       </button>
@@ -353,7 +343,7 @@ export default function PublicVehicleDetail() {
                       <button
                         type="button"
                         onClick={() => scrollThumbs(-1)}
-                        className="absolute -left-3 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg transition hover:text-slate-900 sm:flex"
+                        className={`absolute -left-3 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full ${ARROW_BTN} sm:flex`}
                         aria-label="Scroll thumbnails left"
                       >
                         <ChevronLeft size={14} />
@@ -361,7 +351,7 @@ export default function PublicVehicleDetail() {
                       <button
                         type="button"
                         onClick={() => scrollThumbs(1)}
-                        className="absolute -right-3 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg transition hover:text-slate-900 sm:flex"
+                        className={`absolute -right-3 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full ${ARROW_BTN} sm:flex`}
                         aria-label="Scroll thumbnails right"
                       >
                         <ChevronRight size={14} />
@@ -373,17 +363,17 @@ export default function PublicVehicleDetail() {
 
               {/* Description */}
               {vehicle.description ? (
-                <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
-                  <h2 className="text-lg font-extrabold uppercase tracking-tight text-slate-900">Description</h2>
-                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600">{vehicle.description}</p>
+                <div className={`mt-8 ${CARD_CLS}`} style={DARK_CARD_STYLE}>
+                  <h2 className="text-xl font-bold tracking-[-0.02em] text-[#faf8fc]">Description</h2>
+                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#bfb9c7]">{vehicle.description}</p>
                 </div>
               ) : null}
 
               {/* Reasons to Buy */}
               {(vehicle.reasons_to_buy || []).length > 0 ? (
-                <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
-                  <h2 className="text-lg font-extrabold uppercase tracking-tight text-slate-900">Reasons to Buy</h2>
-                  <div className="mt-4 divide-y divide-slate-100">
+                <div className={`mt-8 ${CARD_CLS}`} style={DARK_CARD_STYLE}>
+                  <h2 className="text-xl font-bold tracking-[-0.02em] text-[#faf8fc]">Reasons to Buy</h2>
+                  <div className="mt-4 divide-y divide-white/[0.07]">
                     {vehicle.reasons_to_buy.map((reason, i) => (
                       <div key={i} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                         <span
@@ -393,8 +383,8 @@ export default function PublicVehicleDetail() {
                           <Sparkles size={16} />
                         </span>
                         <div>
-                          <p className="font-bold text-slate-900">{reason.title}</p>
-                          {reason.description ? <p className="mt-0.5 text-sm text-slate-500">{reason.description}</p> : null}
+                          <p className="font-bold text-[#faf8fc]">{reason.title}</p>
+                          {reason.description ? <p className="mt-0.5 text-sm text-[#bfb9c7]">{reason.description}</p> : null}
                         </div>
                       </div>
                     ))}
@@ -407,8 +397,8 @@ export default function PublicVehicleDetail() {
                   A horizontal scroller with a right-edge arrow once there are
                   more categories than comfortably fit. */}
               {featureGroups.length > 0 ? (
-                <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
-                  <h2 className="text-lg font-extrabold uppercase tracking-tight text-slate-900">Top Features of this Car</h2>
+                <div className={`mt-8 ${CARD_CLS}`} style={DARK_CARD_STYLE}>
+                  <h2 className="text-xl font-bold tracking-[-0.02em] text-[#faf8fc]">Top Features of this Car</h2>
 
                   <div className="relative mt-5">
                     <div
@@ -417,10 +407,10 @@ export default function PublicVehicleDetail() {
                     >
                       {featureGroups.map((group) => (
                         <div key={group.value} className="w-44 shrink-0">
-                          <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-400">{group.label}</p>
+                          <p className="mb-3 text-xs font-bold uppercase tracking-wide text-[#a9a1b4]">{group.label}</p>
                           <div className="space-y-2.5">
                             {group.features.map((f) => (
-                              <div key={f.name} className="flex items-center gap-2 text-sm text-slate-600">
+                              <div key={f.name} className="flex items-center gap-2 text-sm text-[#bfb9c7]">
                                 <Check size={14} className="shrink-0" style={{ color: ACCENT }} /> {f.name}
                               </div>
                             ))}
@@ -433,7 +423,7 @@ export default function PublicVehicleDetail() {
                         <button
                           type="button"
                           onClick={() => scrollFeatures(-1)}
-                          className="absolute -left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg transition hover:text-slate-900"
+                          className={`absolute -left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full ${ARROW_BTN}`}
                           aria-label="Scroll features left"
                         >
                           <ChevronLeft size={16} />
@@ -441,7 +431,7 @@ export default function PublicVehicleDetail() {
                         <button
                           type="button"
                           onClick={() => scrollFeatures(1)}
-                          className="absolute -right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg transition hover:text-slate-900"
+                          className={`absolute -right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full ${ARROW_BTN}`}
                           aria-label="Scroll features right"
                         >
                           <ChevronRight size={16} />
@@ -454,75 +444,76 @@ export default function PublicVehicleDetail() {
             </div>
 
             {/* Summary panel — sticks in place on desktop while the photos/
-                features on the left keep scrolling underneath it. */}
-            <div className="min-w-0 lg:sticky lg:top-[100px] lg:w-[380px] lg:max-h-[calc(100vh-120px)] lg:self-start lg:overflow-y-auto">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
+                features on the left keep scrolling underneath it. Kept compact
+                enough to fit on a laptop screen, so it never needs its own
+                inner scrollbar. */}
+            <div className="min-w-0 lg:sticky lg:top-[126px] lg:w-[380px] lg:self-start">
+              <div className="rounded-[22px] p-5" style={DARK_PANEL_STYLE}>
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-slate-400">{vehicle.brand_name}</p>
-                    <h1 className="text-2xl font-extrabold text-slate-900">{vehicle.year} {vehicle.vehicle_model_name}</h1>
-                    {vehicle.status === 'booked' ? (
-                      <span className="mt-2 inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-700">
-                        Booked
-                      </span>
-                    ) : null}
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 text-sm font-semibold text-[#a9a1b4]">
+                      {vehicle.brand_name}
+                      {vehicle.status === 'booked' ? (
+                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
+                          Booked
+                        </span>
+                      ) : null}
+                    </p>
+                    <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#faf8fc]">{vehicle.year} {vehicle.vehicle_model_name}</h1>
                   </div>
                   <button
                     type="button"
                     onClick={handleToggleWishlist}
                     aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 transition hover:bg-slate-200 ${isWishlisted ? 'text-rose-500' : 'text-slate-400'}`}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/30 transition hover:bg-white/10 ${isWishlisted ? 'text-[#f5a0ce]' : 'text-[#faf8fc]'}`}
                   >
                     <Heart size={18} fill={isWishlisted ? 'currentColor' : 'none'} />
                   </button>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">
-                  {Number(vehicle.mileage_km || 0).toLocaleString('en-IN')} km · {vehicle.fuel_type_name} · <span className="capitalize">{vehicle.transmission}</span>
-                </p>
                 {hasOffer ? (
                   <div className="mt-2">
                     {offerDaysLeft > 0 ? (
-                      <p className="text-xs font-semibold text-slate-500">
+                      <p className="text-xs font-semibold text-[#bfb9c7]">
                         Valid for <span style={{ color: ACCENT }}>{offerDaysLeft} day{offerDaysLeft === 1 ? '' : 's'}</span>
                       </p>
                     ) : null}
                     <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <p className="text-3xl font-extrabold" style={{ color: ACCENT }}>{fmtMoney(vehicle.listing_price)}</p>
-                      <p className="text-sm font-semibold text-slate-400 line-through">{fmtMoney(vehicle.original_price)}</p>
-                      <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
+                      <p className="text-[28px] font-extrabold leading-tight" style={{ color: ACCENT }}>{fmtMoney(vehicle.listing_price)}</p>
+                      <p className="text-sm font-semibold text-[#a9a1b4] line-through">{fmtMoney(vehicle.original_price)}</p>
+                      <span className="rounded-full border border-rose-400/40 bg-rose-500/10 px-2.5 py-0.5 text-xs font-bold text-rose-300">
                         {fmtMoney(vehicle.original_price - vehicle.listing_price)} OFF
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-2 text-3xl font-extrabold" style={{ color: ACCENT }}>{fmtMoney(vehicle.listing_price)}</p>
+                  <p className="mt-1.5 text-[28px] font-extrabold leading-tight" style={{ color: ACCENT }}>{fmtMoney(vehicle.listing_price)}</p>
                 )}
 
-                <div className="mt-6 grid grid-cols-2 gap-2 text-center text-xs text-slate-500 sm:grid-cols-3">
-                  <div className="flex flex-col items-center gap-1.5 rounded-xl bg-slate-50 py-3">
-                    <Gauge size={16} />
+                <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-[#bfb9c7] sm:grid-cols-3">
+                  <div className="flex min-w-0 items-center gap-1.5 rounded-xl border border-[#43414c] bg-[#1c1823] px-2.5 py-2">
+                    <Gauge size={14} className="shrink-0 text-[#62d8ce]" />
                     {Number(vehicle.mileage_km || 0).toLocaleString('en-IN')} km
                   </div>
-                  <div className="flex flex-col items-center gap-1.5 rounded-xl bg-slate-50 py-3 capitalize">
-                    <Cog size={16} />
+                  <div className="flex min-w-0 items-center gap-1.5 rounded-xl border border-[#43414c] bg-[#1c1823] px-2.5 py-2 capitalize">
+                    <Cog size={14} className="shrink-0 text-[#62d8ce]" />
                     {vehicle.transmission}
                   </div>
-                  <div className="flex flex-col items-center gap-1.5 rounded-xl bg-slate-50 py-3">
-                    <Fuel size={16} />
+                  <div className="flex min-w-0 items-center gap-1.5 rounded-xl border border-[#43414c] bg-[#1c1823] px-2.5 py-2">
+                    <Fuel size={14} className="shrink-0 text-[#62d8ce]" />
                     {vehicle.fuel_type_name}
                   </div>
-                  <div className="flex flex-col items-center gap-1.5 rounded-xl bg-slate-50 py-3">
-                    <Car size={16} />
+                  <div className="flex min-w-0 items-center gap-1.5 rounded-xl border border-[#43414c] bg-[#1c1823] px-2.5 py-2">
+                    <Car size={14} className="shrink-0 text-[#62d8ce]" />
                     {vehicle.vehicle_type_name}
                   </div>
-                  <div className="flex flex-col items-center gap-1.5 rounded-xl bg-slate-50 py-3">
-                    <Users size={16} />
+                  <div className="flex min-w-0 items-center gap-1.5 rounded-xl border border-[#43414c] bg-[#1c1823] px-2.5 py-2">
+                    <Users size={14} className="shrink-0 text-[#62d8ce]" />
                     {vehicle.no_of_owners || 1} Owner{(vehicle.no_of_owners || 1) === 1 ? '' : 's'}
                   </div>
                 </div>
 
                 {vehicle.status === 'booked' ? (
-                  <p className="mt-6 text-xs text-slate-500">
+                  <p className="mt-4 text-xs leading-relaxed text-[#bfb9c7]">
                     This vehicle is currently booked by another customer. You can still request a visit in case it becomes available again.
                   </p>
                 ) : null}
@@ -531,7 +522,7 @@ export default function PublicVehicleDetail() {
                   <button
                     type="button"
                     disabled
-                    className="mt-3 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-slate-100 py-3 text-sm font-bold text-slate-400"
+                    className="mt-3 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-[28px] border border-white/10 bg-white/5 py-2.5 text-sm font-semibold text-[#a9a1b4]"
                   >
                     <CheckCircle2 size={16} />
                     Visit Requested
@@ -540,8 +531,8 @@ export default function PublicVehicleDetail() {
                   <button
                     type="button"
                     onClick={handleOpenVisitModal}
-                    className={`${vehicle.status === 'booked' ? 'mt-3' : 'mt-6'} flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold text-white transition hover:opacity-90`}
-                    style={{ backgroundColor: ACCENT, boxShadow: BTN_SHADOW }}
+                    className={`${vehicle.status === 'booked' ? 'mt-3' : 'mt-4'} flex w-full items-center justify-center gap-2 rounded-[28px] py-2.5 text-sm font-semibold text-white ${BTN_HOVER}`}
+                    style={GRADIENT_BTN_STYLE}
                   >
                     <Calendar size={16} />
                     Book a Visit
@@ -551,32 +542,32 @@ export default function PublicVehicleDetail() {
                 {branding?.phone ? (
                   <a
                     href={`tel:${branding.phone}`}
-                    className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full border-2 py-3 text-sm font-bold transition hover:opacity-80"
-                    style={{ borderColor: ACCENT, color: ACCENT }}
+                    className={`mt-2 flex w-full items-center justify-center gap-2 rounded-[28px] py-2.5 text-sm font-semibold text-white ${BTN_HOVER}`}
+                    style={OUTLINE_BTN_STYLE}
                   >
                     <Phone size={16} />
                     Call {tenantName || 'Dealer'}
                   </a>
                 ) : null}
 
-                <div className="mt-5 flex items-center gap-2 text-xs text-slate-400">
-                  <ShieldCheck size={14} />
-                  Verified listing from {tenantName || 'this dealership'}
-                </div>
-
-                <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-5">
-                  <span className="text-xs font-semibold text-slate-400">Share:</span>
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/[0.07] pt-4">
+                  <div className="flex min-w-0 items-center gap-1.5 text-xs text-[#a9a1b4]">
+                    <ShieldCheck size={14} className="shrink-0 text-[#62d8ce]" />
+                    <span className="truncate">Verified listing</span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                  <span className="text-xs font-semibold text-[#a9a1b4]">Share:</span>
                   <button
                     type="button"
                     onClick={handleNativeShare}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:text-slate-900"
+                    className={ROUND_ICON_BTN}
                     aria-label="Share this listing"
                   >
                     <Share2 size={14} />
                   </button>
                   <a
                     href={`mailto:?subject=${encodeURIComponent(`${vehicle.year} ${vehicle.brand_name} ${vehicle.vehicle_model_name}`)}&body=${encodeURIComponent(window.location.href)}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:text-slate-900"
+                    className={ROUND_ICON_BTN}
                     aria-label="Share via email"
                   >
                     <Mail size={14} />
@@ -584,11 +575,12 @@ export default function PublicVehicleDetail() {
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:text-slate-900"
+                    className={ROUND_ICON_BTN}
                     aria-label="Copy link"
                   >
                     <Copy size={14} />
                   </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -596,75 +588,78 @@ export default function PublicVehicleDetail() {
         )}
       </div>
 
-      <footer className="border-t border-slate-200 bg-white py-8">
-        <div className="mx-auto max-w-[1240px] px-6 text-center text-xs text-slate-400">
-          © {new Date().getFullYear()} {tenantName || 'Showroom'}. All rights reserved.
-        </div>
-      </footer>
+      <PublicFooter
+        brandingLogoUrl={brandingLogoUrl}
+        tenantName={tenantName}
+        branding={branding}
+        showInventory
+        showServices={hasServices}
+        onHomeClick={() => navigate('/')}
+      />
 
       {visitModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+          <div className="w-full max-w-sm rounded-[22px] p-6 shadow-xl" style={DARK_PANEL_STYLE}>
             <div className="flex items-start justify-between">
-              <h2 className="text-lg font-bold text-slate-900">Book a Visit</h2>
+              <h2 className="text-xl font-bold text-[#faf8fc]">Book a Visit</h2>
               <button
                 type="button"
                 onClick={() => setVisitModalOpen(false)}
                 aria-label="Close"
-                className="text-slate-400 transition hover:text-slate-700"
+                className="text-[#a9a1b4] transition hover:text-white"
               >
                 <X size={18} />
               </button>
             </div>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[#bfb9c7]">
               Let us know when you'd like to visit — we'll get in touch to confirm.
             </p>
 
             <form className="mt-5 space-y-4" onSubmit={handleSubmitVisit} noValidate>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-slate-400" htmlFor="preferredDate">Preferred Date (optional)</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-[2px] text-[#62d8ce]" htmlFor="preferredDate">Preferred Date (optional)</label>
                   <input
                     id="preferredDate"
                     type="date"
                     min={todayLocalDateString()}
                     value={visitPreferredDate}
                     onChange={(e) => setVisitPreferredDate(e.target.value)}
-                    className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-300"
+                    className={DARK_INPUT_CLS}
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-wide text-slate-400" htmlFor="preferredTime">Preferred Time (optional)</label>
+                  <label className="text-[11px] font-semibold uppercase tracking-[2px] text-[#62d8ce]" htmlFor="preferredTime">Preferred Time (optional)</label>
                   <input
                     id="preferredTime"
                     type="time"
                     value={visitPreferredTime}
                     onChange={(e) => setVisitPreferredTime(e.target.value)}
-                    className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-300"
+                    className={DARK_INPUT_CLS}
                   />
                 </div>
               </div>
               <div>
-                <label className="text-xs font-bold uppercase tracking-wide text-slate-400" htmlFor="visitMessage">Message (optional)</label>
+                <label className="text-[11px] font-semibold uppercase tracking-[2px] text-[#62d8ce]" htmlFor="visitMessage">Message (optional)</label>
                 <textarea
                   id="visitMessage"
                   rows={3}
                   value={visitMessage}
                   onChange={(e) => setVisitMessage(e.target.value)}
                   placeholder="e.g. Available in the evenings"
-                  className="mt-2 block w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-slate-300"
+                  className={`${DARK_INPUT_CLS} resize-none`}
                 />
               </div>
 
               {visitError ? (
-                <div className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">{visitError}</div>
+                <div className="rounded-xl border border-rose-400/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{visitError}</div>
               ) : null}
 
               <button
                 type="submit"
                 disabled={bookingVisit}
-                className="flex w-full items-center justify-center rounded-full py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                style={{ backgroundColor: ACCENT, boxShadow: BTN_SHADOW }}
+                className="flex w-full items-center justify-center rounded-[28px] py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                style={GRADIENT_BTN_STYLE}
               >
                 {bookingVisit ? 'Submitting...' : 'Submit Request'}
               </button>

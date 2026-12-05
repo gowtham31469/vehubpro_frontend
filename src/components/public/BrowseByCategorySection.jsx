@@ -1,7 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Wrench } from 'lucide-react'
-import { ACCENT } from './theme'
+import { DARK_GRADIENT, DARK_MINT, DARK_MUTED, DARK_TEXT } from './theme'
+import {
+  DARK_CARD_STYLE,
+  DARK_SECTION_BORDER,
+  DarkSectionHeading,
+  GRADIENT_BTN_STYLE,
+  OUTLINE_BTN_STYLE,
+  PILL,
+} from './darkUi.jsx'
 
 function fmtMoney(n) {
   return `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`
@@ -28,65 +36,61 @@ export default function BrowseByCategorySection({ categories, items }) {
   const categoryItems = items.filter((i) => i.category === effectiveCategoryId)
 
   return (
-    <section className="border-t border-slate-200/70 px-6 py-16">
-      <div className="mx-auto max-w-[1240px]">
-        <h2 className="text-center text-2xl font-extrabold uppercase tracking-tight text-slate-900 md:text-3xl">Browse By Category</h2>
-        <div className="mt-8 flex justify-center">
-          <div className="flex flex-wrap justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-            {featuredCategories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setSelectedCategoryId(c.id)}
-                className="rounded-xl px-4 py-2.5 text-sm font-bold transition"
-                style={
-                  effectiveCategoryId === c.id
-                    ? { backgroundColor: ACCENT, color: '#fff' }
-                    : { color: '#64748B' }
-                }
-              >
-                {c.name}
-              </button>
-            ))}
+    <section className="border-t" style={{ borderColor: DARK_SECTION_BORDER }}>
+      <div className="mx-auto max-w-[1500px] px-[5%] py-11 sm:px-[6%] sm:py-16">
+        <DarkSectionHeading eyebrow="Services" title="Browse By Category" />
+        <div className="flex justify-center">
+          <div
+            className="flex flex-wrap justify-center gap-2 rounded-[22px] p-3"
+            style={{ backgroundColor: '#1c1823', border: '1px solid #43414c' }}
+          >
+            {featuredCategories.map((c) => {
+              const active = effectiveCategoryId === c.id
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSelectedCategoryId(c.id)}
+                  aria-pressed={active}
+                  className={`rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${active ? '' : 'hover:bg-white/5 hover:text-white'}`}
+                  style={active ? { background: DARK_GRADIENT, color: '#fff' } : { color: DARK_MUTED }}
+                >
+                  {c.name}
+                </button>
+              )
+            })}
           </div>
         </div>
 
         {categoryItems.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {categoryItems.map((i) => (
-              <div key={i.id} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/70">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
+              <div key={i.id} className="flex items-center gap-4 rounded-[22px] p-4" style={DARK_CARD_STYLE}>
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-black/20">
                   {i.image_url ? (
                     <img src={i.image_url} alt={i.name} className="h-full w-full object-cover" />
                   ) : (
-                    <Wrench size={22} className="text-slate-300" />
+                    <Wrench size={22} className="text-white/20" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-slate-900">{i.name}</p>
-                  <p className="text-sm font-extrabold" style={{ color: ACCENT }}>{fmtMoney(i.base_price)}</p>
+                  <p className="truncate text-sm font-bold" style={{ color: DARK_TEXT }}>{i.name}</p>
+                  <p className="text-sm font-bold" style={{ color: DARK_MINT }}>{fmtMoney(i.base_price)}</p>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="mt-10 text-center text-sm text-slate-400">
+          <p className="mt-10 text-center text-sm" style={{ color: DARK_MUTED }}>
             No {effectiveCategory?.name || 'services'} listed yet — check back soon.
           </p>
         )}
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link
-            to="/portfolio/services"
-            className="rounded-full px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90"
-            style={{ backgroundColor: ACCENT }}
-          >
-            View All Services
+          <Link to="/portfolio/services" className={PILL} style={GRADIENT_BTN_STYLE}>
+            View All Services →
           </Link>
-          <Link
-            to="/portfolio/contact"
-            className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
+          <Link to="/portfolio/contact" className={PILL} style={OUTLINE_BTN_STYLE}>
             Ask About a Service
           </Link>
         </div>

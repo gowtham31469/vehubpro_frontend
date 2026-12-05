@@ -3,6 +3,11 @@ import { apiFetch, extractApiError, unwrapData } from './apiClient'
 async function parseResponse(path, options, fallbackError) {
   const { response, payload } = await apiFetch(path, options)
   if (!response.ok) {
+    // A web server in front of the API rejects oversized uploads with its own
+    // non-JSON page, so there's no API error message to show — say what happened.
+    if (response.status === 413) {
+      throw new Error('The photos are too large to upload. Try fewer or smaller photos.')
+    }
     throw new Error(extractApiError(payload, fallbackError))
   }
   return unwrapData(payload)

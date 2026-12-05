@@ -22,6 +22,21 @@ body {
   font-family: 'Inter', sans-serif;
 }
 
+/* Tailwind v4's reset gives buttons the default arrow cursor — restore the
+   hand cursor for anything clickable, everywhere in the app. */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+summary,
+label[for],
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+select:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
 /* Native date-input calendar icon renders dark by default, which is invisible
    against our dark-mode input backgrounds — invert it so it stays visible. */
 .dark input[type='date']::-webkit-calendar-picker-indicator {

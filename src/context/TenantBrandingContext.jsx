@@ -56,7 +56,8 @@ export function TenantBrandingProvider({ children }) {
       try {
         const data = await fetchPublicTenantBranding(subdomain)
         if (!cancelled) {
-          setBranding(data)
+          // Merge, don't replace — see saveBranding() in utils/branding.js.
+          setBranding((prev) => ({ ...prev, ...data }))
           setTenantError(null)
           setTenantErrorCode(null)
         }
@@ -76,7 +77,9 @@ export function TenantBrandingProvider({ children }) {
     // fallback (storage blocked on this device/browser) rather than localStorage.
     if (!isAuthenticated()) return
     const data = await fetchBrandingByToken(signal)
-    setBranding(data)
+    // The staff endpoint has no module flags / phone / address — merge so it
+    // can't wipe the ones the public endpoint already loaded.
+    setBranding((prev) => ({ ...prev, ...data }))
     return data
   }, [])
 

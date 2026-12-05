@@ -45,6 +45,7 @@ import PublicCustomerLogin from './pages/PublicCustomerLogin'
 import PublicCustomerSignup from './pages/PublicCustomerSignup'
 import PublicCustomerAccount from './pages/PublicCustomerAccount'
 import PublicCustomerWishlist from './pages/PublicCustomerWishlist'
+import CheziyanCarsDemo from './pages/CheziyanCarsDemo'
 import { isAuthenticated } from './utils/apiClient'
 
 function RequireAuth() {
@@ -67,6 +68,7 @@ export default function App() {
       <Route path="/portfolio/signup" element={<PublicCustomerSignup />} />
       <Route path="/portfolio/account" element={<PublicCustomerAccount />} />
       <Route path="/portfolio/wishlist" element={<PublicCustomerWishlist />} />
+      <Route path="/cheziyan-cars-demo" element={<CheziyanCarsDemo />} />
       <Route element={<RequireAuth />}>
         <Route path="/admin/insights" element={<AdminInsights />} />
         <Route path="/admin/users" element={<AdminUsers />} />

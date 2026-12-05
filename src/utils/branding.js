@@ -34,9 +34,17 @@ export function getStoredBranding() {
   }
 }
 
+// Merges into what's already stored rather than replacing it. Two endpoints
+// feed this cache and each returns a different subset of fields: the public
+// storefront one (/public/tenants/<sub>/branding/) has the module flags
+// (has_portfolio_access / has_services_access), phone and address; the staff
+// one (/tenants/branding/me/) doesn't. Replacing outright meant whichever
+// request finished last wiped the other's fields — e.g. the public header
+// losing Buy Cars / Sell Car / Service when the browser was also logged into
+// the staff portal.
 export function saveBranding(branding) {
   const normalized = {
-    ...DEFAULT_BRANDING,
+    ...getStoredBranding(),
     ...(branding || {}),
   }
   safeSetItem(BRANDING_STORAGE_KEY, JSON.stringify(normalized))

@@ -1,17 +1,34 @@
-import { useRef } from 'react'
-import { Link } from 'react-router-dom'
-import { Car, ChevronLeft, ChevronRight, Cog, Fuel, Gauge } from 'lucide-react'
-import { ACCENT } from './theme'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Car } from 'lucide-react'
+import { DARK_BG, DARK_GRADIENT, DARK_MINT, DARK_MUTED, DARK_TEXT } from './theme'
+import {
+  addToWishlist,
+  fetchWishlist,
+  isCustomerAuthenticated,
+  removeFromWishlist,
+} from '../../utils/customerAuth'
 
 function fmtMoney(n) {
   return `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`
 }
 
-function isNewListing(createdAt) {
-  if (!createdAt) return false
-  const days = (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24)
-  return days <= 10
+// Card styling ported from the "Explore Our Cars" cards in
+// Cheziyan-Cars-Updated.html: dark gradient card, type tag top-left, round
+// heart button top-right, image, then name / details / pill button. The second
+// card gets the highlighted "★ Featured" treatment (purple border, lifted, glow).
+const CARD = {
+  background: 'linear-gradient(150deg, #24232b, #17171e)',
+  border: '1px solid #43414c',
 }
+const CARD_HIGHLIGHT = {
+  background: 'linear-gradient(145deg, #35263d, #172d30)',
+  border: '1px solid #9b5fae',
+  boxShadow: '0 0 34px rgba(100, 33, 110, 0.21)',
+}
+const PILL =
+  'inline-flex items-center justify-center gap-2 rounded-[28px] font-semibold text-white transition hover:opacity-90'
+const OUTLINE = { backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid #847185' }
 
 /**
  * Only vehicles the tenant has explicitly flagged as "Featured" (via
@@ -20,101 +37,135 @@ function isNewListing(createdAt) {
  * need their own conditional wrapper.
  */
 export default function FeaturedVehiclesSection({ vehicles, tenantName }) {
-  const scrollRef = useRef(null)
+  const navigate = useNavigate()
+  const [wishlist, setWishlist] = useState(() => new Set())
+
+  useEffect(() => {
+    if (!isCustomerAuthenticated()) return
+    fetchWishlist()
+      .then((data) => setWishlist(new Set((Array.isArray(data) ? data : []).map((v) => v.id))))
+      .catch(() => {})
+  }, [])
 
   const featuredVehicles = vehicles
     .filter((v) => v.is_featured)
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-    .slice(0, 8)
+    .slice(0, 6)
 
   if (featuredVehicles.length === 0) return null
 
-  const scroll = (dir) => scrollRef.current?.scrollBy({ left: dir * 320, behavior: 'smooth' })
+  const toggleWishlist = (id) => {
+    if (!isCustomerAuthenticated()) {
+      navigate('/portfolio/login')
+      return
+    }
+    const next = !wishlist.has(id)
+    const update = (add) =>
+      setWishlist((prev) => {
+        const s = new Set(prev)
+        if (add) s.add(id)
+        else s.delete(id)
+        return s
+      })
+    update(next)
+    ;(next ? addToWishlist(id) : removeFromWishlist(id)).catch(() => update(!next))
+  }
 
   return (
-    <section className="border-t border-slate-200/70 px-6 py-16">
-      <div className="mx-auto max-w-[1240px]">
-        <h2 className="text-center text-2xl font-extrabold uppercase tracking-tight text-slate-900 md:text-3xl">
-          Featured {tenantName || 'Showroom'} Cars
-        </h2>
-
-        <div className="relative mt-8">
-          <div
-            ref={scrollRef}
-            className="flex gap-5 overflow-x-auto pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    <section style={{ backgroundColor: DARK_BG, color: DARK_TEXT }}>
+      <div className="mx-auto max-w-[1500px] px-[5%] py-11 sm:px-[6%] sm:py-16">
+        <div className="mb-[30px] text-center">
+          <div className="text-xs font-semibold uppercase" style={{ letterSpacing: '4px', color: DARK_MINT }}>
+            Our Collection
+          </div>
+          <h2
+            className="my-2.5 font-bold"
+            style={{ fontSize: 'clamp(30px, 4vw, 48px)', letterSpacing: '-0.04em', lineHeight: 1.15 }}
           >
-            {featuredVehicles.map((v) => (
-              <div key={v.id} className="w-72 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/70 transition-shadow hover:shadow-md">
-                <div className="relative h-40 bg-slate-100">
-                  {v.cover_thumbnail_url || v.photo_urls?.[0] ? (
-                    <img src={v.cover_thumbnail_url || v.photo_urls[0]} alt={`${v.brand_name} ${v.vehicle_model_name}`} className="h-full w-full object-contain" />
-                  ) : (
-                    <div className="flex h-full items-center justify-center">
-                      <Car size={36} className="text-slate-300" />
-                    </div>
-                  )}
-                  {isNewListing(v.created_at) ? (
-                    <span className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow" style={{ backgroundColor: ACCENT }}>
-                      New
-                    </span>
-                  ) : null}
-                </div>
-                <div className="p-4">
-                  <p className="font-bold text-slate-900">{v.year} {v.brand_name} {v.vehicle_model_name}</p>
-                  <p className="mt-0.5 text-lg font-extrabold" style={{ color: ACCENT }}>{fmtMoney(v.listing_price)}</p>
-                  <div className="mt-3 grid grid-cols-3 gap-1.5 text-center text-[11px] text-slate-500">
-                    <div className="flex flex-col items-center gap-1 rounded-lg bg-slate-50 py-2">
-                      <Gauge size={14} />
-                      {Number(v.mileage_km || 0).toLocaleString('en-IN')} km
-                    </div>
-                    <div className="flex flex-col items-center gap-1 rounded-lg bg-slate-50 py-2 capitalize">
-                      <Cog size={14} />
-                      {v.transmission}
-                    </div>
-                    <div className="flex flex-col items-center gap-1 rounded-lg bg-slate-50 py-2">
-                      <Fuel size={14} />
-                      {v.fuel_type_name}
-                    </div>
+            Featured {tenantName || 'Showroom'} Cars
+          </h2>
+          <p style={{ color: DARK_MUTED }}>Hand-picked from our current stock, ready for their next owner.</p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-[22px] pt-3">
+          {featuredVehicles.map((v, i) => {
+            const highlight = i === 1
+            const saved = wishlist.has(v.id)
+            const title = `${v.brand_name || ''} ${v.vehicle_model_name || ''}`.trim()
+            const photo = v.cover_thumbnail_url || v.photo_urls?.[0]
+            const details = [
+              v.year,
+              v.mileage_km != null ? `${Number(v.mileage_km).toLocaleString('en-IN')} km` : null,
+              v.fuel_type_name,
+              v.transmission,
+            ].filter(Boolean)
+
+            return (
+              <article
+                key={v.id}
+                className={`relative w-full min-w-0 overflow-hidden rounded-[22px] sm:w-[calc(50%-11px)] md:w-[calc((100%-44px)/3)] transition duration-200 hover:!border-[#62d8ce] ${
+                  highlight ? 'md:-translate-y-3 md:hover:-translate-y-5' : 'hover:-translate-y-2'
+                }`}
+                style={highlight ? CARD_HIGHLIGHT : CARD}
+              >
+                <span
+                  className="absolute left-4 top-[17px] z-[1] text-xs capitalize"
+                  style={{ color: '#e8caef' }}
+                >
+                  {highlight ? '★ Featured' : v.vehicle_type_name || 'Featured'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(v.id)}
+                  aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+                  aria-pressed={saved}
+                  className="absolute right-3 top-3 z-[1] inline-flex items-center justify-center rounded-[28px] px-2.5 py-[5px] text-xl transition hover:opacity-90"
+                  style={{
+                    backgroundColor: 'rgba(18,16,24,0.47)',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                    color: saved ? '#f5a0ce' : DARK_TEXT,
+                  }}
+                >
+                  {saved ? '♥' : '♡'}
+                </button>
+
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt={title}
+                    className="mt-8 block w-full object-cover"
+                    style={{ aspectRatio: 1.75, mixBlendMode: 'lighten' }}
+                  />
+                ) : (
+                  <div className="mt-8 flex w-full items-center justify-center" style={{ aspectRatio: 1.75 }}>
+                    <Car size={48} className="text-white/20" />
                   </div>
+                )}
+
+                <div className="px-[22px] pb-6 pt-[18px]">
+                  <h3 className="my-1 text-[23px] font-bold">{title}</h3>
+                  <p className="mb-1.5 mt-1.5 text-sm" style={{ color: DARK_MUTED }}>
+                    {details.join(' · ')}
+                  </p>
+                  <p className="mb-[18px] text-base font-bold" style={{ color: DARK_MINT }}>
+                    {fmtMoney(v.listing_price)}
+                  </p>
                   <Link
                     to={`/portfolio/inventory/${v.id}`}
-                    className="mt-4 flex w-full items-center justify-center rounded-full py-2 text-sm font-bold text-white transition hover:opacity-90"
-                    style={{ backgroundColor: ACCENT }}
+                    className={`${PILL} px-4 py-[9px] text-[13px]`}
+                    style={highlight ? { background: DARK_GRADIENT, border: '1px solid rgba(255,255,255,0.15)' } : OUTLINE}
                   >
-                    View Details
+                    View Car →
                   </Link>
                 </div>
-              </div>
-            ))}
-          </div>
-          {featuredVehicles.length > 3 ? (
-            <>
-              <button
-                type="button"
-                onClick={() => scroll(-1)}
-                className="absolute -left-4 top-1/3 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg transition hover:text-slate-900"
-                aria-label="Scroll left"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={() => scroll(1)}
-                className="absolute -right-4 top-1/3 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg transition hover:text-slate-900"
-                aria-label="Scroll right"
-              >
-                <ChevronRight size={18} />
-              </button>
-            </>
-          ) : null}
+              </article>
+            )
+          })}
         </div>
 
         <div className="mt-8 flex justify-center">
-          <Link
-            to="/portfolio/inventory"
-            className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            View all {tenantName || 'showroom'} cars
+          <Link to="/portfolio/inventory" className={`${PILL} px-[23px] py-3`} style={OUTLINE}>
+            View All Cars →
           </Link>
         </div>
       </div>

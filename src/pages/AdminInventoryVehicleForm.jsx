@@ -12,6 +12,7 @@ import {
   getInventoryVehicle,
   updateInventoryVehicle,
 } from '../utils/inventoryVehicles'
+import { prepareImagesForUpload } from '../utils/imageUpload'
 
 // Mirrors InventoryFeature.CATEGORY_CHOICES in backend/apps/platform/portfolio/models.py
 // (also duplicated in AdminConfiguration.jsx) — order here is the display order below.
@@ -166,6 +167,7 @@ export default function AdminInventoryVehicleForm() {
   const [newFiles, setNewFiles] = useState([]) // File[]
   const [newPreviews, setNewPreviews] = useState([]) // objectURLs, parallel to newFiles
   const [dragActive, setDragActive] = useState(false)
+  const [preparingPhotos, setPreparingPhotos] = useState(0) // batches still being resized
   const fileInputRef = useRef(null)
 
   useEffect(() => {
@@ -258,9 +260,18 @@ export default function AdminInventoryVehicleForm() {
     setForm((p) => ({ ...p, reasons_to_buy: p.reasons_to_buy.filter((_, i) => i !== index) }))
   }
 
-  const addFiles = (fileList) => {
+  // Phone camera photos are far bigger than the server accepts (2 MB per
+  // image), so shrink them in the browser before they're queued for upload.
+  const addFiles = async (fileList) => {
     const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'))
-    if (files.length) setNewFiles((prev) => [...prev, ...files])
+    if (!files.length) return
+    setPreparingPhotos((n) => n + 1)
+    try {
+      const prepared = await prepareImagesForUpload(files)
+      setNewFiles((prev) => [...prev, ...prepared])
+    } finally {
+      setPreparingPhotos((n) => n - 1)
+    }
   }
 
   const removeExistingPhoto = (key) => {
@@ -294,6 +305,10 @@ export default function AdminInventoryVehicleForm() {
 
   const handleSave = async (e) => {
     e.preventDefault()
+    if (preparingPhotos > 0) {
+      showToast('info', 'Photos are still being prepared — try again in a moment.')
+      return
+    }
     setSaving(true)
     setFormError('')
 
@@ -844,11 +859,11 @@ export default function AdminInventoryVehicleForm() {
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || preparingPhotos > 0}
               className="w-full rounded-xl px-6 py-2.5 text-sm font-semibold text-white shadow disabled:opacity-60 sm:w-auto"
               style={{ backgroundColor: theme.accent }}
             >
-              {saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Publish Listing'}
+              {preparingPhotos > 0 ? 'Preparing photos...' : saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Publish Listing'}
             </button>
           </div>
         </form>

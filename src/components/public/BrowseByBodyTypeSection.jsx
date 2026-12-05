@@ -1,7 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Car } from 'lucide-react'
-import { ACCENT } from './theme'
+import { DARK_GRADIENT, DARK_MINT, DARK_MUTED, DARK_TEXT } from './theme'
+import {
+  CARD_HOVER,
+  DARK_CARD_STYLE,
+  DARK_SECTION_BORDER,
+  DarkSectionHeading,
+  OUTLINE_BTN_STYLE,
+  PILL,
+} from './darkUi.jsx'
 import hatchbackIcon from '../../assets/images/body-types/hatchback.png'
 import sedanIcon from '../../assets/images/body-types/sedan.png'
 import suvIcon from '../../assets/images/body-types/suv.png'
@@ -28,20 +36,19 @@ const BODY_TYPE_ICON_SRC = {
   'Luxury SUV': luxurySuvIcon,
 }
 
-// Icons are black-outline PNGs; on this light theme they render as plain
-// black (brightness-0) by default, and flip to white (invert) only when
-// shown on the solid purple "active" background — raster images can't use
+// Icons are black-outline PNGs; on the dark theme they're flipped to white
+// (brightness-0 invert) and dimmed when inactive — raster images can't use
 // currentColor, so a CSS filter swap is the only way to recolor them.
 function BodyTypeIcon({ type, size = 26, active = false }) {
   const src = BODY_TYPE_ICON_SRC[type]
-  if (!src) return <Car size={size} className={active ? 'text-white' : 'text-slate-600'} />
+  if (!src) return <Car size={size} className={active ? 'text-white' : 'text-white/70'} />
   return (
     <img
       src={src}
       alt=""
       width={size}
       height={size}
-      className={`object-contain ${active ? 'brightness-0 invert' : 'brightness-0'}`}
+      className={`object-contain brightness-0 invert ${active ? '' : 'opacity-70'}`}
     />
   )
 }
@@ -56,54 +63,62 @@ export default function BrowseByBodyTypeSection({ vehicles }) {
   const visibleBodyTypeVehicles = bodyTypeVehicles.slice(0, 4)
 
   return (
-    <section className="border-t border-slate-200/70 px-6 py-16">
-      <div className="mx-auto max-w-[1240px]">
-        <h2 className="text-center text-2xl font-extrabold uppercase tracking-tight text-slate-900 md:text-3xl">Browse By Body Type</h2>
-        <div className="mt-8 flex justify-center">
-          <div className="flex flex-wrap justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-            {BODY_TYPES.map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => setSelectedBodyType(type)}
-                className="flex w-24 flex-col items-center gap-1.5 rounded-xl px-3 py-3 text-xs font-bold uppercase tracking-wide transition"
-                style={
-                  effectiveBodyType === type
-                    ? { backgroundColor: ACCENT, color: '#fff' }
-                    : { color: '#64748B' }
-                }
-              >
-                <BodyTypeIcon type={type} size={30} active={effectiveBodyType === type} />
-                {type}
-              </button>
-            ))}
+    <section className="border-t" style={{ borderColor: DARK_SECTION_BORDER }}>
+      <div className="mx-auto max-w-[1500px] px-[5%] py-11 sm:px-[6%] sm:py-16">
+        <DarkSectionHeading eyebrow="Find your fit" title="Browse By Body Type" />
+        <div className="flex justify-center">
+          <div
+            className="flex flex-wrap justify-center gap-2 rounded-[22px] p-3"
+            style={{ backgroundColor: '#1c1823', border: '1px solid #43414c' }}
+          >
+            {BODY_TYPES.map((type) => {
+              const active = effectiveBodyType === type
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setSelectedBodyType(type)}
+                  aria-pressed={active}
+                  className={`flex w-24 flex-col items-center gap-1.5 rounded-2xl px-3 py-3 text-xs font-semibold uppercase tracking-wide transition ${active ? '' : 'hover:bg-white/5 hover:text-white'}`}
+                  style={active ? { background: DARK_GRADIENT, color: '#fff' } : { color: DARK_MUTED }}
+                >
+                  <BodyTypeIcon type={type} size={30} active={active} />
+                  {type}
+                </button>
+              )
+            })}
           </div>
         </div>
 
         {visibleBodyTypeVehicles.length > 0 ? (
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {visibleBodyTypeVehicles.map((v) => (
-              <div key={v.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/70 transition-shadow hover:shadow-md">
-                <div className="relative aspect-[4/3] bg-slate-100">
+              <Link
+                key={v.id}
+                to={`/portfolio/inventory/${v.id}`}
+                className={`block overflow-hidden rounded-[22px] ${CARD_HOVER}`}
+                style={DARK_CARD_STYLE}
+              >
+                <div className="relative aspect-[4/3] bg-black/20">
                   {v.cover_thumbnail_url || v.photo_urls?.[0] ? (
                     <img src={v.cover_thumbnail_url || v.photo_urls[0]} alt={`${v.brand_name} ${v.vehicle_model_name}`} className="h-full w-full object-cover" />
                   ) : (
                     <div className="flex h-full items-center justify-center">
-                      <Car size={32} className="text-slate-300" />
+                      <Car size={32} className="text-white/20" />
                     </div>
                   )}
                 </div>
                 <div className="p-4">
-                  <p className="text-sm font-bold text-slate-900">{v.brand_name} {v.vehicle_model_name}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    <span className="text-sm font-extrabold" style={{ color: ACCENT }}>{fmtMoney(v.listing_price)}</span> onwards
+                  <p className="text-sm font-bold sm:text-base" style={{ color: DARK_TEXT }}>{v.brand_name} {v.vehicle_model_name}</p>
+                  <p className="mt-0.5 text-xs" style={{ color: DARK_MUTED }}>
+                    <span className="text-sm font-bold" style={{ color: DARK_MINT }}>{fmtMoney(v.listing_price)}</span> onwards
                   </p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         ) : (
-          <p className="mt-10 text-center text-sm text-slate-400">
+          <p className="mt-10 text-center text-sm" style={{ color: DARK_MUTED }}>
             No {effectiveBodyType} listings yet — check back soon.
           </p>
         )}
@@ -112,9 +127,10 @@ export default function BrowseByBodyTypeSection({ vehicles }) {
           <div className="mt-8 flex justify-center">
             <Link
               to={`/portfolio/inventory?bodyType=${encodeURIComponent(effectiveBodyType)}`}
-              className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
+              className={PILL}
+              style={OUTLINE_BTN_STYLE}
             >
-              View {effectiveBodyType} Cars
+              View {effectiveBodyType} Cars →
             </Link>
           </div>
         ) : null}

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, Car, ShieldCheck, Sparkles, Wrench } from 'lucide-react'
 import { useTenantBranding } from '../context/TenantBrandingContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { fetchPublicInventoryVehicles, fetchPublicVehicleBrands } from '../utils/publicPortfolio'
 import { fetchPublicServiceCategories, fetchPublicServiceItems } from '../utils/publicServices'
-import heroFallbackImage from '../assets/images/hero-bmw-classic.png'
+import HomeHero from '../components/public/HomeHero.jsx'
 import PublicHeader from '../components/public/PublicHeader.jsx'
 import PublicFooter from '../components/public/PublicFooter.jsx'
 import CTASection from '../components/public/CTASection.jsx'
@@ -14,22 +13,12 @@ import BrowseByBodyTypeSection from '../components/public/BrowseByBodyTypeSectio
 import PopularBrandsSection from '../components/public/PopularBrandsSection.jsx'
 import PopularServicesSection from '../components/public/PopularServicesSection.jsx'
 import BrowseByCategorySection from '../components/public/BrowseByCategorySection.jsx'
-import { ACCENT, ACCENT_SOFT, BTN_SHADOW, TEAL, TEAL_SOFT } from '../components/public/theme.js'
 
 // Combined homepage for tenants with BOTH the Portfolio and Services modules
 // enabled — one Header/Hero/Footer (not duplicated per module), then both
 // modules' content sections in turn. Every section below is the exact same
 // component PublicPortfolio.jsx / PublicServicesHome.jsx use standalone, so
 // nothing here is a copy of their markup.
-const TRUST_POINTS = [
-  { icon: ShieldCheck, label: 'Verified Listings' },
-  { icon: BadgeCheck, label: 'Certified Technicians' },
-  { icon: Car, label: 'Every Body Type' },
-  { icon: Wrench, label: 'Transparent Pricing' },
-]
-
-const HERO_IMG_SHADOW = '0 20px 45px -15px rgba(15, 23, 42, 0.25)'
-
 export default function PublicCombinedHome() {
   const { branding, brandingLogoUrl, tenantName, subdomain, tenantError } = useTenantBranding()
   const { showToast } = useToast()
@@ -70,14 +59,14 @@ export default function PublicCombinedHome() {
       <div className="flex min-h-screen items-center justify-center bg-white px-4 text-center text-slate-900">
         <div>
           <h1 className="text-xl font-bold">Dealership not found</h1>
-          <p className="mt-2 text-sm text-slate-500">Please check the URL and try again.</p>
+          <p className="mt-2 text-sm text-[#bfb9c7]">Please check the URL and try again.</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F5FA] text-slate-900">
+    <div className="min-h-screen bg-[#100e15] text-[#faf8fc]">
       <PublicHeader
         brandingLogoUrl={brandingLogoUrl}
         tenantName={tenantName}
@@ -86,59 +75,7 @@ export default function PublicCombinedHome() {
         onHomeClick={() => scrollToId('top')}
       />
 
-      {/* Hero */}
-      <section id="top" className="pb-16 md:pb-20">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-10 px-6 pb-10 pt-14 md:grid-cols-2 md:pt-20">
-          <div>
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide"
-              style={{ backgroundColor: ACCENT_SOFT, color: ACCENT }}
-            >
-              <Sparkles size={13} /> Buy, Sell & Service
-            </span>
-            <h1 className="mt-5 text-4xl font-extrabold uppercase leading-[0.98] tracking-tight text-slate-900 md:text-6xl">
-              Your Car's <span style={{ color: ACCENT }}>One-Stop Shop</span>
-            </h1>
-            <p className="mt-5 max-w-md text-slate-500">
-              {tenantName || 'We'} handle both quality vehicles and expert servicing — browse all our cars or book a service, all in one place.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                to="/portfolio/inventory"
-                className="rounded-full px-6 py-3 text-sm font-bold text-white transition hover:opacity-90"
-                style={{ backgroundColor: ACCENT, boxShadow: BTN_SHADOW }}
-              >
-                View All Cars
-              </Link>
-              <Link
-                to="/portfolio/services"
-                className="rounded-full px-6 py-3 text-sm font-bold shadow-sm transition hover:opacity-90"
-                style={{ backgroundColor: TEAL_SOFT, color: TEAL }}
-              >
-                Explore Services
-              </Link>
-            </div>
-            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-              {TRUST_POINTS.map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                  <Icon size={16} style={{ color: ACCENT }} />
-                  {label}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div
-            className="h-72 overflow-hidden rounded-[20px] border border-slate-200 md:h-[26rem]"
-            style={{ boxShadow: HERO_IMG_SHADOW }}
-          >
-            <img
-              src={branding?.hero_banner_url || heroFallbackImage}
-              alt={tenantName ? `${tenantName} showroom` : 'Featured vehicle'}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        </div>
-      </section>
+      <HomeHero tenantName={tenantName} showInventory showServices />
 
       <FeaturedVehiclesSection vehicles={vehicles} tenantName={tenantName} />
       <PopularServicesSection items={items} tenantName={tenantName} />
@@ -147,47 +84,45 @@ export default function PublicCombinedHome() {
       <PopularBrandsSection vehicles={vehicles} allBrands={allBrands} />
 
       {/* Promotional banner row */}
-      <section className="border-t border-slate-200/70 px-6 py-16">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-5 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm shadow-slate-200/70">
-            <p className="text-xs font-bold uppercase tracking-wide" style={{ color: ACCENT }}>Have a car to sell?</p>
-            <h3 className="mt-2 text-xl font-extrabold text-slate-900">Sell Your Car With Us</h3>
-            <p className="mt-2 text-sm text-slate-500">Get a fair valuation and a hassle-free sale, handled directly by {tenantName || 'our team'}.</p>
+      <section className="border-t border-white/[0.07] px-[5%] py-11 sm:px-[6%] sm:py-16">
+        <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="rounded-[22px] border border-[#43414c] bg-[linear-gradient(150deg,#24232b,#17171e)] p-7">
+            <p className="text-xs font-semibold uppercase tracking-[3px] text-[#62d8ce]">Have a car to sell?</p>
+            <h3 className="mt-2 text-xl font-bold text-[#faf8fc]">Sell Your Car With Us</h3>
+            <p className="mt-2 text-sm text-[#bfb9c7]">Get a fair valuation and a hassle-free sale, handled directly by {tenantName || 'our team'}.</p>
             <Link
               to="/portfolio/contact"
-              className="mt-5 inline-block rounded-full px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
-              style={{ backgroundColor: ACCENT, boxShadow: BTN_SHADOW }}
+              className="mt-5 inline-flex items-center rounded-[28px] border border-white/15 bg-[linear-gradient(110deg,#64216e,#00636b)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
             >
               Get Started
             </Link>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm shadow-slate-200/70">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Questions about anything?</p>
-            <h3 className="mt-2 text-xl font-extrabold text-slate-900">Talk to the Team</h3>
-            <p className="mt-2 text-sm text-slate-500">Reach out directly — we typically respond the same day.</p>
+          <div className="rounded-[22px] border border-[#43414c] bg-[linear-gradient(150deg,#24232b,#17171e)] p-7">
+            <p className="text-xs font-semibold uppercase tracking-[3px] text-[#62d8ce]">Questions about anything?</p>
+            <h3 className="mt-2 text-xl font-bold text-[#faf8fc]">Talk to the Team</h3>
+            <p className="mt-2 text-sm text-[#bfb9c7]">Reach out directly — we typically respond the same day.</p>
             <button
               type="button"
               onClick={handleContactClick}
-              className="mt-5 rounded-full px-5 py-2.5 text-sm font-bold shadow-sm transition hover:opacity-90"
-              style={{ backgroundColor: TEAL_SOFT, color: TEAL }}
+              className="mt-5 rounded-[28px] border border-[#847185] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
             >
               Enquire Now
             </button>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm shadow-slate-200/70">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{vehicles.length} vehicles · {items.length} services</p>
-            <h3 className="mt-2 text-xl font-extrabold text-slate-900">See Everything We Offer</h3>
-            <p className="mt-2 text-sm text-slate-500">Browse all our cars or every service we handle.</p>
+          <div className="rounded-[22px] border border-[#43414c] bg-[linear-gradient(150deg,#24232b,#17171e)] p-7">
+            <p className="text-xs font-semibold uppercase tracking-[3px] text-[#62d8ce]">{vehicles.length} vehicles · {items.length} services</p>
+            <h3 className="mt-2 text-xl font-bold text-[#faf8fc]">See Everything We Offer</h3>
+            <p className="mt-2 text-sm text-[#bfb9c7]">Browse all our cars or every service we handle.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 to="/portfolio/inventory"
-                className="inline-block rounded-full border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                className="inline-block rounded-[28px] border border-[#847185] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
               >
                 View All Cars
               </Link>
               <Link
                 to="/portfolio/services"
-                className="inline-block rounded-full border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                className="inline-block rounded-[28px] border border-[#847185] bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
               >
                 View Services
               </Link>
